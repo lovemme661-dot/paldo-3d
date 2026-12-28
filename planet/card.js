@@ -8,7 +8,8 @@ function letter(s, S) {
   const b = s.items[s.best] || s.items[0]; if (!b) return ''; let t = `${hey(s.name)}, 지금 너한테 가장 소중한 행복은 ${josa(nm(b), '이구나', '구나')}. ${b.id === 'note' ? '네가 직접 써 준 그 행복, 오래 간직해.' : WARM[IT[b.id]?.[2]]}`; const Q = moons(s).map(nm);
   if (Q.length) t += `\n지난번에 고른 ${josa(Q.join(', '), '은', '는')} 작은 달이 되어 네 곁을 돌고 있어.`; return t + (S.msg ? '\n' + S.msg : '');
 }
-const Im = {}, load = src => Im[src] ||= new Promise(r => { const i = new Image(); i.onload = () => { i.decode ? i.decode().then(() => r(i), () => r(i)) : r(i); Im[src].ok = i; }; i.onerror = () => { delete Im[src]; r(null); }; i.src = src; }), got = src => (load(src), Im[src].ok);
+const SRC = s => self.PACK ? PACK(s) : Promise.resolve(s); // 그림을 묶음 파일에서 꺼낼 때만 PACK을 쓴다
+const Im = {}, load = src => Im[src] ||= new Promise(r => { const i = new Image(); i.onload = () => { i.decode ? i.decode().then(() => r(i), () => r(i)) : r(i); Im[src].ok = i; }; i.onerror = () => { delete Im[src]; r(null); }; SRC(src).then(u => i.src = u, i.onerror); }), got = src => (load(src), Im[src].ok);
 const pf = (t, f) => `img/p${t}_${f}.webp`, FIT = 5.2 / 1.7, SPREAD = [[], [0], [-26, 26], [-48, 0, 48], [-68, -23, 23, 68], [-80, -41, 0, 41, 80]], TOP5 = [[], [0], [0, 52], [0, -52, 52], [0, -48, 48, 84], [0, -43, 43, -82, 82]];
 // 심은 자리: 소중한 것은 꼭대기에 크게
 const slots = (n, best) => { if (best == null) return SPREAD[n].map(a => [a, 1]); const L = TOP5[n], o = []; let k = 1; for (let i = 0; i < n; i++) o.push(i === best ? [0, 1.36] : [L[k++], 1]); return o; };

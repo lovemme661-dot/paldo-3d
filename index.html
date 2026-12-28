@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>칠판 놀이터</title>
+<meta name="description" content="전자칠판으로 함께 하는 교실 활동 두 가지: 팔도 명소 맞히기, 나의 행복 행성">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Jua&display=swap">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:grid;grid-template-columns:1fr 1fr;font-family:Jua,system-ui,sans-serif;word-break:keep-all;background:#1c2a5a}
+a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,4vw,72px);min-height:50vh;color:#fff6e5;text-decoration:none;background:center/cover;overflow:hidden}
+a::before{content:"";position:absolute;inset:0;transition:opacity .3s}.p{background-image:url(paldo/img/seongsan_hero.webp)}.p::before{background:linear-gradient(transparent 42%,#143f37 78%)}.h{background-image:url(planet/img/sky.webp)}
+.h img{position:absolute;left:50%;top:5%;width:min(74%,68vh);transform:translateX(-50%)}
+h2{position:relative;margin:0;font:400 clamp(38px,5.6vw,108px)/1.12 "Gasoek One",sans-serif}span{position:relative;font-size:clamp(20px,2vw,38px);line-height:1.35;margin-top:.5em}
+a:focus-visible{outline:8px solid #ffd166;outline-offset:-8px}
+@media(max-aspect-ratio:1/1){body{grid-template-columns:1fr}.h img{width:min(60%,34vh)}}
+</style>
+</head>
+<body>
+<a class="p" href="paldo/"><h2>여기는<br>어디일까?</h2><span>우리나라 명소 16곳을 한 조각부터 보고 맞혀요.</span></a>
+<a class="h" href="planet/"><img src="planet/img/show.webp" alt=""><h2>나의<br>행복 행성</h2><span>나를 행복하게 하는 다섯 가지를 내 행성에 심어요.</span></a>
+</body>
+</html>

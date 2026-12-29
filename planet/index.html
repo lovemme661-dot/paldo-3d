@@ -2,39 +2,41 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>나의 행복 행성</title>
-<meta name="claude:search" content="초등 교실 전자칠판용 행복 활동. 지난번에 고른 행복 다섯 가지가 지금도 나를 행복하게 하는지 묻고, 새 행복을 골라 나만의 작은 행성에 심는다. 행성을 돌려 불을 켜고 금빛 고리로 봉인한 뒤 A4 컬러 결과지로 뽑는다. Happiness planet time capsule for elementary classrooms.">
+<title>나의 행복 진열장</title>
+<meta name="claude:search" content="초등 교실 전자칠판용 행복 활동. 지난번에 고른 행복 다섯 가지가 지금도 나를 행복하게 하는지 묻고, 새 행복을 골라 빈티지 나무 진열장에 뜨개 인형으로 놓는다. 유리문을 닫아 닦고 잠근 뒤 A4 컬러 결과지로 뽑는다. Happiness display cabinet time capsule for elementary classrooms.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Jua&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
 <style>
-:root{color-scheme:dark;--n:#1c2a5a;--n2:#2b3d7c;--n3:#101a3d;--o:#ff6b35;--y:#ffd166;--c:#fff6e5;--ink:#1c2246}
+:root{color-scheme:dark;--n:#1b3a33;--n2:#2f5b50;--n3:#0f2520;--o:#c23b26;--y:#ffc94d;--c:#fff4dc;--ink:#2a1a0c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:var(--n) url(img/sky.webp) center/cover;color:var(--c);font:700 22px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
+body{background:var(--n) url(img/room.webp) center/cover;color:var(--c);font:700 22px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
 h1,h2,.g{font-family:"Gasoek One","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0;letter-spacing:-.01em}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:56px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:5px solid var(--y);outline-offset:3px}
-.b{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;border-radius:22px;padding:.4em 1em;font-size:clamp(20px,2.7vh,40px);background:var(--n2)}.o{background:var(--o);color:#24110a}.y{background:var(--y);color:var(--ink)}.c{background:var(--c);color:var(--ink)}
+.b{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;border-radius:22px;padding:.4em 1em;font-size:clamp(20px,2.7vh,40px);background:var(--n2)}.o{background:var(--o);color:#fff6e5}.c2{background:#ffe3b8;color:var(--ink)}.y{background:var(--y);color:var(--ink)}.c{background:var(--c);color:var(--ink)}
 .b:disabled{opacity:.6;cursor:default}
 #home{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
 #home header{display:flex;align-items:center;gap:14px;padding:clamp(12px,2.2vh,30px) clamp(14px,2vw,44px) 0;flex-wrap:wrap}
 #home h1{font-size:clamp(34px,7.4vh,96px);flex:1 1 auto}#now{font-size:clamp(20px,3.3vh,46px);color:var(--y)}
 #sky{position:relative;overflow:hidden}
-#sky>button{position:absolute;padding:0;min-height:0;transform:translate(-50%,-50%);display:grid;justify-items:center;align-content:center}
-#sky canvas{width:100%;aspect-ratio:1;display:block}
-#sky b{font:400 1.12em/1.3 Jua,sans-serif;margin-top:-1.15em;background:var(--n3);border-radius:99px;padding:.04em .7em;white-space:nowrap;z-index:1}#sky .nx b{background:var(--y);color:var(--ink)}
-#sky .nx canvas{animation:bob 2.2s ease-in-out infinite;opacity:1}@keyframes bob{50%{transform:translateY(-5%)}}
+#sky>button{position:absolute;padding:0;min-height:0;transform:translate(-50%,0);display:grid;justify-items:center}#sky canvas{width:100%;display:block}
+#sky .bd{position:absolute;left:0;right:0;background:linear-gradient(#a9713f,#8a5529 18%,#6d3f1c 82%,#4a2a12);box-shadow:0 12px 18px rgba(0,0,0,.38)}
+#sky b{font:400 1em/1.3 Jua,sans-serif;margin-top:.12em;background:linear-gradient(#f3cf7a,#d9a748);color:#3b230c;border-radius:.3em;padding:.02em .8em;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.4)}#sky .no b{background:#e9dcc0}#sky .nx b{background:var(--o);color:#fff6e5}
+#sky .nx canvas{animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3%)}}
 #hello{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:20px}#hello p{margin:0;font-size:clamp(22px,3.6vh,46px);max-width:22em}#hello small{font-weight:500;font-size:clamp(16px,2.1vh,26px);color:#c9d4ff;max-width:34em}
 #play{position:fixed;inset:0;touch-action:none}#cv{position:absolute;inset:0;width:100%;height:100%}
 #top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:14px;padding:clamp(10px,1.8vh,24px) clamp(12px,1.4vw,30px);pointer-events:none}#top>*{pointer-events:auto}
 #who{font-size:clamp(20px,2.8vh,40px);background:var(--n3);border-radius:18px;padding:.25em .8em;min-height:56px;display:grid;place-items:center}
-#q{font-family:Jua,"IBM Plex Sans KR",sans-serif!important;position:absolute;left:50%;top:clamp(74px,3.2vh,40px);transform:translateX(-50%);width:min(62vw,1240px);text-align:center;font-size:clamp(32px,7.6vh,108px);text-shadow:0 .05em 0 var(--n3);pointer-events:none;text-wrap:balance}
-@media(min-width:1100px){#q{top:3.2vh}}
+#st{position:absolute;left:50%;top:1.6vh;transform:translateX(-50%);margin:0;padding:0;list-style:none;display:flex;gap:.5em;font:400 clamp(15px,2.5vh,36px)/1 Jua,sans-serif}#st li{display:flex;align-items:center;gap:.4em;background:var(--n3);color:#b9cfc6;border-radius:99px;padding:.32em .8em .32em .35em;white-space:nowrap}#st b{font-weight:400;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--n2);color:var(--c)}#st .on{background:var(--y);color:var(--ink)}#st .on b{background:var(--o)}#st .ok b{background:#4f9a72}
+@media(min-aspect-ratio:11/10){.dw #st{left:22vw;top:9.5vh}.dw #st span{display:none}.dw #st .on span{display:inline}}
+#q{font:400 clamp(28px,6.2vh,90px)/1.15 Jua,"IBM Plex Sans KR",sans-serif;position:absolute;left:50%;top:8.2vh;transform:translateX(-50%);width:max-content;max-width:min(94vw,1700px);text-align:center;pointer-events:none;text-wrap:balance;background:var(--c);color:var(--ink);border-radius:.45em;padding:.22em .8em;box-shadow:0 .09em 0 #d9a748,0 .22em .5em rgba(0,0,0,.35);z-index:1}#q:empty{display:none}
 #acts{position:absolute;left:0;right:0;bottom:5vh;display:flex;justify-content:center;gap:clamp(12px,2vw,40px);padding:0 2vw;pointer-events:none}
 #acts button{pointer-events:auto;font:400 clamp(26px,5.4vh,76px)/1.1 Jua,sans-serif;padding:.5em 1em;border-radius:.6em;box-shadow:0 .14em 0 var(--n3)}#acts.two{justify-content:space-between;bottom:16vh;padding:0 4vw}#acts.two button{width:min(27vw,520px);min-height:20vh}
+#left{display:flex;align-items:center;gap:.35em}#left i{width:1.15em;height:1.15em;border-radius:50%;background:#ecd9b2;box-shadow:inset 0 0 0 3px #cfb27c}#left i.on{background:var(--o);box-shadow:none}#left span{margin-left:.4em}
 #cnt{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:46vh;color:var(--y);pointer-events:none;line-height:1}#cnt.p{animation:pop .9s ease-out}@keyframes pop{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}25%{transform:translate(-50%,-50%);opacity:1}80%{opacity:1}100%{opacity:0}}
 #dr{position:absolute;right:0;top:0;bottom:0;width:min(56vw,1240px);background:var(--c);color:var(--ink);border-radius:44px 0 0 44px;padding:clamp(12px,2vh,28px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.4vh,18px);transform:translateX(104%);transition:transform .5s cubic-bezier(.3,0,.1,1);visibility:hidden}#dr.up{transform:none;visibility:visible}
-#tabs{display:grid;grid-template-columns:repeat(7,auto);gap:8px}#tabs button{font-family:Jua,sans-serif;font-weight:400;background:#ffe3b8;border-radius:18px;font-size:clamp(19px,2.9vh,42px);padding:0 .3em;min-height:clamp(56px,7.6vh,90px)}#tabs [aria-current=true]{background:var(--o)}#tabs .w{background:var(--n);color:var(--c)}
+#tabs{display:grid;grid-template-columns:repeat(7,auto);gap:8px}#tabs button{font-family:Jua,sans-serif;font-weight:400;background:#ffe3b8;border-radius:18px;font-size:clamp(19px,2.9vh,42px);padding:0 .3em;min-height:clamp(56px,7.6vh,90px)}#tabs [aria-current=true]{background:var(--o);color:#fff6e5}#tabs .w{background:var(--n);color:var(--c)}
 #grid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(110px,17.5vh,210px),1fr));gap:clamp(6px,1.1vh,14px);align-content:start;grid-auto-rows:max-content;touch-action:pan-y;padding:4px;overscroll-behavior:contain}
 #grid button{background:#fffdf8;border-radius:24px;padding:4px 4px 8px;font-size:clamp(17px,2.4vh,33px);line-height:1.15;display:grid;justify-items:center;align-content:start}#grid img{width:88%;aspect-ratio:1;object-fit:contain}#grid .on{background:var(--y);box-shadow:inset 0 0 0 6px var(--o)}
 #dr .f{display:flex;gap:12px;align-items:center;justify-content:space-between}#left{font-size:clamp(19px,2.7vh,38px)}
@@ -45,13 +47,13 @@ textarea,input{font:500 21px/1.5 "IBM Plex Sans KR",sans-serif;width:100%;border
 #toast{width:max-content;font-family:Jua,sans-serif;font-weight:400;position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);background:var(--y);color:var(--ink);font-size:clamp(22px,3.4vh,48px);border-radius:22px;padding:.4em 1.1em;z-index:9;max-width:92vw;text-align:center}#toast:empty{display:none}
 #sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}#sl div{display:flex;gap:6px;align-items:center;background:#fff;border-radius:14px;padding:4px 6px 4px 14px;font-size:19px}#sl span{flex:1}#sl button{background:#ffe3b8;border-radius:10px;padding:0 12px;min-height:46px}
 [hidden]{display:none!important}
-@media(max-aspect-ratio:11/10){#dr{width:100%;top:44%;border-radius:34px 34px 0 0;transform:translateY(104%)}#tabs{grid-template-columns:repeat(4,1fr)}#q{width:94vw;top:80px;font-size:clamp(26px,3.6vh,60px)}#acts.two{bottom:5vh}#acts.two button{width:46vw;min-height:10vh;font-size:26px}#acts button{font-size:26px}#sheet>div{grid-template-columns:1fr}#home h1{font-size:34px}#now{font-size:18px;flex-basis:100%;order:3}.b{font-size:17px;padding:.3em .8em}}
+@media(max-aspect-ratio:11/10){#dr{width:100%;top:44%;border-radius:34px 34px 0 0;transform:translateY(104%)}#tabs{grid-template-columns:repeat(4,1fr)}#q{top:112px;font-size:clamp(22px,3.2vh,54px)}#st{top:74px}#st span{display:none}#st .on span{display:inline}#acts.two{bottom:5vh}#acts.two button{width:46vw;min-height:10vh;font-size:26px}#acts button{font-size:26px}#sheet>div{grid-template-columns:1fr}#home h1{font-size:34px}#now{font-size:18px;flex-basis:100%;order:3}.b{font-size:17px;padding:.3em .8em}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <section id="home"><header><h1 id="ttl"></h1><div id="now" role="status"></div><button class="b o" id="go">시작하기</button><button class="b y" id="cards">결과지</button><button class="b" id="teacher">선생님</button></header><div id="sky"></div></section>
-<section id="play" hidden><canvas id="cv"></canvas><div id="q" class="g" role="status"></div><div id="cnt" class="g"></div><div id="acts"></div>
+<section id="play" hidden><canvas id="cv"></canvas><ol id="st"></ol><div id="q" class="g" role="status"></div><div id="cnt" class="g"></div><div id="acts"></div>
 <div id="dr" inert><div id="tabs"></div><div id="grid"></div><div class="f"><div id="left"></div><button class="b o" id="ok">다 골랐어!</button></div></div>
 <div id="top"><button class="b" id="quit">나가기</button><div id="who"></div></div></section>
 <div class="m" id="wr" hidden><div><h2>직접 쓰기</h2><input id="wt" maxlength="14" placeholder="예: 할머니네 강아지" aria-label="나를 행복하게 하는 것"><p id="wh"></p><div class="r"><button class="b o" id="wok">담기</button><button class="b" id="wno">닫기</button></div></div></div>

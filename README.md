@@ -15,8 +15,8 @@
 | 파일 | 크기 |
 |---|---|
 | [haengbok-jinyeoljang.html](download/haengbok-jinyeoljang.html) | 약 17MB |
-| [paldo-myeongso.html](download/paldo-myeongso.html) | 약 38MB |
-| [seoul-myeongso.html](download/seoul-myeongso.html) | 약 39MB |
+| [paldo-myeongso.html](download/paldo-myeongso.html) | 약 37MB |
+| [seoul-myeongso.html](download/seoul-myeongso.html) | 약 38MB |
 
 1. 파일 화면에서 내려받기 단추(Download raw file)를 누릅니다.
 2. 받은 파일을 크롬이나 엣지로 엽니다.
@@ -34,4 +34,4 @@
 - 모형, 진열장, 뜨개 인형 그림은 이 활동을 위해 3D로 새로 만들었습니다.
 - `진짜 사진 보기`는 위키미디어 공용의 사진을 그 자리에서 불러옵니다. 찍은 사람과 이용 조건은 사진 아래에 나옵니다.
 - 우리나라와 서울 지도 경계는 통계청 행정구역 자료를 단순하게 다듬은 것입니다. 모형의 크기와 배치는 보기 좋게 바꾼 부분이 있습니다.
-- 글꼴은 Google Fonts의 Gasoek One, Jua, IBM Plex Sans KR입니다.
+- 글꼴은 Google Fonts의 Noto Sans KR입니다.

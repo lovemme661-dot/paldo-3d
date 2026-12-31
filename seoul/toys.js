@@ -34,9 +34,9 @@ const TOYS = (() => {
 
   // ---- 종묘: 여덟 명씩 여덟 줄
   const eight = { name: '8명씩 불러내기', run(T, A) {
-    const h = A.el('h3', '', '8명씩 몇 줄일까요?'), s = board(1000, 620), m = A.el('div', 'msg', '한 줄씩 불러내 보세요.'), R = A.el('div', 'row'); let n = 0; const rows = [];
+    const h = A.el('h3', '', '8명씩 몇 줄일까요?'), s = board(1000, 620), m = A.el('div', 'msg', '한 줄씩 불러내 보세요.'), R = A.el('div', 'row'); let n = 1; const rows = [];
     for (let i = 0; i < 8; i++) { const g = sv('g'); g.style.cssText = 'opacity:0;transform:translateY(-30px);transition:.4s'; for (let j = 0; j < 8; j++) { const x = 150 + j * 100, y = 58 + i * 74; g.append(sv('path', { d: `M${x - 25} ${y + 30}Q${x - 22} ${y - 4} ${x} ${y - 6}Q${x + 22} ${y - 4} ${x + 25} ${y + 30}Z`, fill: '#b8323a' }), sv('circle', { cx: x, cy: y - 14, r: 13, fill: '#f2cfa8' }), sv('path', { d: `M${x - 15} ${y - 16}a15 15 0 0 1 30 0z`, fill: C.i }), sv('rect', { x: x - 9, y: y - 42, width: 18, height: 14, fill: C.i })); } s.append(g); rows.push(g); }
-    const f = () => { rows.forEach((g, i) => { g.style.opacity = i < n ? 1 : 0; g.style.transform = i < n ? 'none' : 'translateY(-30px)'; }); h.textContent = n ? `8 × ${n} = ${8 * n}` : '8명씩 몇 줄일까요?'; m.textContent = n === 8 ? '모두 64명! 이 춤이 팔일무예요.' : n ? `${n}줄, ${8 * n}명이에요.` : '한 줄씩 불러내 보세요.'; }; R.append(A.btn('한 줄 더', () => { if (n < 8) { n++; A.sound(bong(262 + n * 24, .8)); f(); if (n === 8) { A.snd(0); A.boom(); } } }, 'ok'), A.btn('처음부터', () => { n = 0; f(); }, '')); T.append(h, s, m, R);
+    const f = () => { rows.forEach((g, i) => { g.style.opacity = i < n ? 1 : 0; g.style.transform = i < n ? 'none' : 'translateY(-30px)'; }); h.textContent = n ? `8 × ${n} = ${8 * n}` : '8명씩 몇 줄일까요?'; m.textContent = n === 8 ? '모두 64명! 이 춤이 팔일무예요.' : n ? `${n}줄, ${8 * n}명이에요.` : '한 줄씩 불러내 보세요.'; }; R.append(A.btn('한 줄 더', () => { if (n < 8) { n++; A.sound(bong(262 + n * 24, .8)); f(); if (n === 8) { A.snd(0); A.boom(); } } }, 'ok'), A.btn('처음부터', () => { n = 1; f(); }, '')); f(); T.append(h, s, m, R);
   } };
 
   // ---- 이순신: 12척과 133척

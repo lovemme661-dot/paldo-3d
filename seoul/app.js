@@ -3,11 +3,12 @@ const $ = i => document.getElementById(i), el = (t, c, x) => { const e = documen
 const by = Object.fromEntries(PLACES.map(p => [p.id, p])), josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
 // 문제 번호는 답이 드러나지 않게 섞는다
 const order = ['worldcup', 'bosin', 'lotte', 'amsa', 'cheong', 'gukhoe', 'dongnim', 'ddp', 'sungnye', 'bukhan', 'seoulyeok', 'banpo', 'jongmyo', 'yuksam', 'gwangjang', 'namsan', 'myeong', 'olym', 'buyong', 'isunsin'];
+const NICK = { worldcup: '월드컵경기장', banpo: '반포 분수', olym: '평화의 문', buyong: '부용지', lotte: '롯데타워', namsan: '남산타워' }; // 목록에 쓰는 짧은 이름
 const PART = { amsa: [2, 1], jongmyo: [2, 1], sungnye: [2, 0], bosin: [1, 0], buyong: [0, 1], dongnim: [2, 0], myeong: [2, 0], gwangjang: [1, 2], seoulyeok: [2, 0], isunsin: [1, 2], gukhoe: [2, 1], namsan: [2, 1], yuksam: [1, 2], olym: [2, 0], worldcup: [2, 1], cheong: [2, 0], banpo: [2, 1], ddp: [1, 0], lotte: [1, 2], bukhan: [2, 0] }; // 어려운 조각, 쉬운 조각
 const KIN = [['jongmyo', 'sungnye', 'bosin', 'buyong'], ['dongnim', 'myeong', 'seoulyeok', 'gukhoe', 'olym'], ['namsan', 'yuksam', 'lotte'], ['worldcup', 'ddp', 'olym', 'gwangjang'], ['cheong', 'banpo', 'buyong', 'yuksam'], ['amsa', 'bukhan', 'namsan'], ['isunsin', 'dongnim', 'bosin', 'olym']]; // 헷갈릴 만한 보기끼리
 let won = {}; try { won = JSON.parse(sessionStorage.seoul || '{}'); } catch {}
 const keep = () => { try { sessionStorage.seoul = JSON.stringify(won); } catch {} };
-let cur = null, step = 0, opts = [], bad = new Set(), open = false, free = false, night = false, mode = '', qd = null, tk = 0, rev = false; // mode: '' 해설 · toy 해 보기 · quiz 생각 퀴즈 · photo 진짜 사진
+let cur = null, step = 0, opts = [], bad = new Set(), open = false, free = false, night = false, mode = '', hv = 0, qd = null, tk = 0, rev = false; // mode: '' 해설 · toy 해 보기 · quiz 생각 퀴즈 · photo 진짜 사진
 const NIGHT = { namsan: 1, banpo: 1, ddp: 1, gukhoe: 1 };
 const im = {}, load = s => im[s] ||= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { delete im[s]; r(null); }; (self.PACK ? PACK(s) : Promise.resolve(s)).then(u => i.src = u, i.onerror); });
 const hero = id => `img/${id}${night && NIGHT[id] ? '_n' : ''}_hero.webp`, part = (id, i) => `img/${id}_${i}.webp`;
@@ -19,17 +20,17 @@ function cover(iw, ih) { const w = $('stage').clientWidth, h = $('stage').client
 let camAt = null; function layCam() { const [W, H, x, y] = cover(1600, 1200); Object.assign($('cam').style, { width: W + 'px', height: H + 'px', left: x + 'px', top: y + 'px' }); const p = camAt, s = 2.5; $('cam').style.transform = p ? `translate(${W / 2 - p[0] * W * s}px,${H / 2 - p[1] * H * s}px) scale(${s})` : 'none'; Object.assign($('near').style, { width: W + 'px', height: H + 'px', left: x + 'px', top: y + 'px' }); }
 let lm = [0, 0, 0, 0]; function layMap() { const w = $('stage').clientWidth, h = $('stage').clientHeight, k = Math.max(w / MAPW, h / MAPH); let x = Math.max(w - k * MAPW, Math.min(0, w / 2 - k * MAPW * .5)); const y = (h - k * MAPH) / 2; lm = [k * MAPW, k * MAPH, x, y]; const m = $('map'); Object.assign(m.style, { width: lm[0] + 'px', height: lm[1] + 'px', transform: `translate(${x}px,${y}px)` }); }
 function zoomTo(id) { const [, , u, v] = SPOTS[id], k = 4.5, w = $('stage').clientWidth, h = $('stage').clientHeight; $('map').style.transform = `translate(${w / 2 - u * lm[0] * k}px,${h / 2 - v * lm[1] * k}px) scale(${k})`; }
-function pinsMap() { const m = $('map'); m.innerHTML = '<svg viewBox="0 0 1000 800" preserveAspectRatio="none">' + order.map(id => { const [a, b, c, d] = SPOTS[id]; return Math.hypot(a - c, (b - d) * .8) < .012 ? '' : `<line x1="${a * 1000}" y1="${b * 800}" x2="${c * 1000}" y2="${d * 800}"/><circle cx="${c * 1000}" cy="${d * 800}" r="6"/>`; }).join('') + '</svg>'; const tags = []; order.forEach((id, i) => { const b = el('button', won[id] || free ? 'ok' : '', won[id] || free ? '' : i + 1); b.style.left = SPOTS[id][0] * 100 + '%'; b.style.top = SPOTS[id][1] * 100 + '%'; if (won[id] || free) { load(`img/${id}_s.webp`).then(i => i && (b.style.backgroundImage = `url(${i.src})`)); const t = el('span', '', by[id].short); t.style.left = b.style.left; t.style.top = `calc(${b.style.top} + 3.1%)`; tags.push(t); } b.setAttribute('aria-label', won[id] || free ? by[id].short : i + 1 + '번 문제'); b.onclick = () => go(id); m.append(b); }); m.append(...tags); }
+function pinsMap() { const m = $('map'); m.innerHTML = '<svg viewBox="0 0 1000 800" preserveAspectRatio="none">' + order.map(id => { const [a, b, c, d] = SPOTS[id]; return Math.hypot(a - c, (b - d) * .8) < .012 ? '' : `<line x1="${a * 1000}" y1="${b * 800}" x2="${c * 1000}" y2="${d * 800}"/><circle cx="${c * 1000}" cy="${d * 800}" r="6"/>`; }).join('') + '</svg>'; order.forEach((id, i) => { const ok = won[id] && !free, b = el('button', free ? 'no2' : ok ? 'ok' : '', ok ? '' : i + 1); b.style.left = SPOTS[id][0] * 100 + '%'; b.style.top = SPOTS[id][1] * 100 + '%'; if (ok) load(`img/${id}_s.webp`).then(i => i && (b.style.backgroundImage = `url(${i.src})`)); b.setAttribute('aria-label', ok || free ? by[id].short : i + 1 + '번 문제'); b.onclick = () => go(id); m.append(b); }); }
 function pins() { const P = $('pins'); P.innerHTML = ''; if (!open || !cur || night || mode || tk) return; const [W, H, x, y] = cover(1600, 1200); Object.keys(by[cur].pins).forEach((k, i) => { const p = PINS[cur]?.[k]; if (!p) return; const b = el('button', '', i + 1); b.style.left = x + p[0] * W + 'px'; b.style.top = y + p[1] * H + 'px'; b.setAttribute('aria-label', i + 1 + '번 자세히 보기'); b.onclick = () => to(i + 1); P.append(b); }); }
 
 // ---- 문제
 function go(id) {
-  leave(); cur = id; step = 0; bad.clear(); open = !!won[id] || free; $('bar').hidden = false; $('cap').textContent = '';
+  leave(); cur = id; step = hv = 0; bad.clear(); open = !!won[id] || free; $('bar').hidden = false; $('cap').textContent = '';
   const sh = a => a.sort(() => Math.random() - .5), kin = sh(KIN.find(k => k.includes(id)).filter(x => x !== id)).slice(0, 2), pool = [...kin, ...sh(order.filter(x => x !== id && !kin.includes(x)))].slice(0, 3); opts = sh([id, ...pool]);
   $('shot').classList.remove('on'); zoomTo(id); const seen = open; setTimeout(() => { if (cur !== id) return; if (seen) { if (!wide()) tell(); } else if (!open && !step) look1(); }, still ? 0 : 620); side(); load(hero(id));
 }
 const look1 = () => { step < 2 ? show(part(cur, PART[cur][step]), true, step ? '조금 더 보여 줄게요' : '이곳의 한 조각이에요') : show(hero(cur), true, '여기는 어디일까요?'); load(step < 1 ? part(cur, PART[cur][1]) : hero(cur)); };
-function guess(id, b) { if (open) return; if (id === cur) return win(3 - step); bad.add(id); snd(-5); b.classList.add('no'); b.disabled = true; const at = cur, st0 = step; if (step < 2) setTimeout(() => { if (cur !== at || open || step !== st0) return; step++; look1(); side(); }, 650); }
+function guess(id, b) { if (open) return; if (id === cur) return win(3 - step); bad.add(id); snd(-5); b.classList.add('no'); b.disabled = true; const at = cur, st0 = step; if (step < 2) setTimeout(() => { if (cur !== at || open || step !== st0) return; hv = ++step; look1(); side(); }, 650); }
 function win(st) { won[cur] = Math.max(1, st); keep(); open = true; pinsMap(); tell(); snd(0); boom(); }
 function leave() { tok++; mode = ''; night = false; tk = 0; rev = false; camAt = null; stopClip(); closeToy(); document.body.classList.remove('full', 'nt'); $('near').classList.remove('on'); $('ph').classList.remove('on'); $('talk').hidden = true; $('talk').innerHTML = ''; $('pins').innerHTML = ''; $('cred').textContent = ''; $('cam').style.transition = 'none'; layCam(); }
 function home() { leave(); cur = null; open = false; $('shot').classList.remove('on', 'zoom'); $('cap').textContent = ''; $('bar').hidden = true; layMap(); pinsMap(); side(); }
@@ -45,7 +46,7 @@ function to(n, r = false) { if (!cur || !open) return; if (mode) { mode = ''; ni
 function fwd() { if (mode) return; if (tk >= 1 && tk <= NP() && !rev) { rev = true; talk(); return; } if (tk < LAST()) to(tk + 1); }
 function back1() { if (mode) return; if (tk >= 1 && tk <= NP() && rev) { rev = false; talk(); return; } if (tk) to(tk - 1, tk - 1 >= 1 && tk - 1 <= NP()); }
 function nextPlace() { const L = free ? order : order.filter(x => !won[x]); L.length ? go(L.find(x => order.indexOf(x) > order.indexOf(cur)) || L[0]) : home(); }
-const fit = s => { const w = Math.max(...s.split(' ').map(x => x.length)), n = s.length; return w > 9 ? 'xs' : w > 6 || n > 11 ? 'sm' : w > 4 || n > 7 ? 'md' : ''; };
+const fit = s => { const w = Math.max(...s.split(' ').map(x => x.length)), n = s.length; return w > 7 ? 'xs' : w > 5 || n > 12 ? 'sm' : w > 4 || n > 6 ? 'md' : ''; };
 function talk() {
   const T = $('talk'), p = by[cur]; T.hidden = mode === 'toy' || mode === 'photo'; T.innerHTML = ''; const B = el('div', 'body'); T.append(B); $('bar').querySelector('#undo').hidden = !mode; if (T.hidden) return;
   if (mode === 'quiz') {
@@ -64,14 +65,14 @@ function side() {
   const S = $('side'); S.innerHTML = ''; S.scrollTop = 0;
   if (!cur) {
     const n = Object.keys(won).length, sum = Object.values(won).reduce((a, b) => a + b, 0);
-    S.append(el('h1', '', n === order.length ? '모두 맞혔어요!' : '여기는 어디일까?'), el('p', 'dim', free ? '보고 싶은 곳을 눌러 보세요.' : n ? `${n}곳을 맞혔어요. 별 ${sum}개!` : '번호를 하나 골라 보세요.'));
-    const G = el('div', 'grid'); order.forEach((id, i) => { const ok = won[id] || free; G.append(btn(ok ? by[id].short : i + 1, () => go(id), ok ? 'ok' : '')); }); const T = el('div', 'two');
-    T.append(btn('선생님 대본', script), btn(free ? '문제 내기' : '이름 보며 여행', () => { free = !free; pinsMap(); side(); })); S.append(G, el('div', 'sp'), btn('시간 여행 줄 세우기', timeline, 'big y'), T); if (n) S.append(btn('처음부터 다시', b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '한 번 더 누르면 지워요'; return; } won = {}; keep(); home(); })); return;
+    if (free) S.append(el('h1', '', '어디로 갈까?')); else S.append(el('h1', '', free ? '어디로 갈까?' : n === order.length ? '모두 맞혔어요!' : '여기는 어디일까?'), el('p', 'dim', n && !free ? `${n}곳, 별 ${sum}개!` : '번호를 골라 보세요.'));
+    const G = el('div', free ? 'names' : 'grid'); order.forEach((id, i) => { const nm = NICK[id] || by[id].short, b = btn(free ? nm : i + 1, () => go(id), !free && won[id] ? 'ok' : ''); if (free) { b.prepend(el('b', '', i + 1)); if (nm.length > 5) b.className = 'l'; } else if (won[id]) { b.setAttribute('aria-label', by[id].short); load(`img/${id}_s.webp`).then(m => m && (b.style.backgroundImage = `url(${m.src})`)); } G.append(b); }); const T = el('div', 'two');
+    T.append(btn('선생님 대본', script), btn(free ? '문제 내기' : '이름 보기', () => { free = !free; pinsMap(); side(); })); S.append(G, ...(free ? [] : [el('div', 'sp'), btn('시간 여행 줄 세우기', timeline, 'big y')]), T); if (n && !free) S.append(btn('처음부터 다시', b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '한 번 더 누르면 지워요'; return; } won = {}; keep(); home(); })); return;
   }
   if (open) return;
   const p = by[cur], no = order.indexOf(cur) + 1;
   if (!open) {
-    S.append(el('h1', '', no + '번 문제'), el('div', 'star', stars(3 - step))); const U = el('ul', 'hint'); p.hints.slice(0, step + 1).forEach(h => U.append(el('li', '', h))); S.append(U); const O = el('div', step > 1 ? 'opt o2' : 'opt'); opts.forEach(id => { const b = btn(by[id].short, x => guess(id, x), bad.has(id) ? 'no' : ''); b.disabled = bad.has(id); O.append(b); }); S.append(O, el('div', 'sp')); const T = el('div', 'two'); if (step < 2) T.append(btn('힌트 더 보기', () => { step++; look1(); side(); }, 'big y')); T.append(btn('정답 보기', () => win(1))); S.append(T); return;
+    const H = el('div', 'head'); H.append(el('h1', '', no + '번 문제'), el('div', 'star', stars(3 - step))); const U = el('ul', 'hint'); U.append(el('li', '', p.hints[Math.min(hv, step)].replace(/’(?=[가-힣])/g, '’\u2060'))); S.append(H, U); if (step) { const B = el('div', 'hb'); for (let i = 0; i <= step; i++) B.append(btn('힌트 ' + (i + 1), () => { hv = i; side(); }, i === hv ? 'on' : '')); S.append(B); } const O = el('div', 'opt'); opts.forEach(id => { const b = btn(by[id].short, x => guess(id, x), bad.has(id) ? 'no' : ''); b.disabled = bad.has(id); O.append(b); }); O.style.margin = 'auto 0'; S.append(O); const T = el('div', 'two'); if (step < 2) T.append(btn('힌트 더', () => { hv = ++step; look1(); side(); }, 'big y')); T.append(btn('정답 보기', () => win(1))); if (step > 1) T.style.gridTemplateColumns = '1fr'; S.append(T); return;
   }
 }
 

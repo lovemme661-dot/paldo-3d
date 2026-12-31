@@ -16,7 +16,7 @@
 |---|---|
 | [haengbok-jinyeoljang.html](download/haengbok-jinyeoljang.html) | 약 17MB |
 | [paldo-myeongso.html](download/paldo-myeongso.html) | 약 38MB |
-| [seoul-myeongso.html](download/seoul-myeongso.html) | 약 34MB |
+| [seoul-myeongso.html](download/seoul-myeongso.html) | 약 39MB |
 
 1. 파일 화면에서 내려받기 단추(Download raw file)를 누릅니다.
 2. 받은 파일을 크롬이나 엣지로 엽니다.

@@ -1,107 +1,111 @@
 {
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const by = Object.fromEntries(PLACES.map(p => [p.id, p])), josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
-// 문제 번호는 답이 드러나지 않게 섞는다
-const NICK = { jeonju: '한옥마을', jeongnim: '정림사지', geobuk: '거북선', suncheon: '순천만', boseong: '녹차밭' }; // 목록에 쓰는 짧은 이름
 const order = ['daegwal', 'cheomseong', 'gwangan', 'boseong', 'palace', 'seongsan', 'geobuk', 'jeonju', 'ganwol', 'suncheon', 'hwaseong', 'maisan', 'dodam', 'jeongnim', 'ulsan', 'dokdo'];
-const PART = { ganwol: [2, 1], jeongnim: [3, 0], palace: [2, 1], hwaseong: [2, 0], ulsan: [1, 0], daegwal: [3, 1], dodam: [3, 0], jeonju: [3, 1], maisan: [2, 0], boseong: [3, 0], suncheon: [0, 2], cheomseong: [3, 1], dokdo: [0, 3], gwangan: [2, 1], geobuk: [3, 2], seongsan: [3, 0] }; // 어려운 조각, 쉬운 조각
-const KIN = [['palace', 'hwaseong', 'jeonju', 'ganwol'], ['jeongnim', 'cheomseong', 'palace', 'hwaseong'], ['ulsan', 'dodam', 'maisan', 'seongsan', 'dokdo'], ['daegwal', 'boseong', 'suncheon'], ['gwangan', 'geobuk', 'dokdo', 'suncheon']]; // 헷갈릴 만한 보기끼리
-let won = {}; try { won = JSON.parse(sessionStorage.paldo || '{}'); } catch {}
-const keep = () => { try { sessionStorage.paldo = JSON.stringify(won); } catch {} };
-let cur = null, step = 0, opts = [], bad = new Set(), open = false, free = false, night = false, mode = '', tk = 0; // mode: '' 구경 · toy 해 보기 · photo 진짜 사진, tk: 0 전체 · 1부터 가까이 본 곳
-const NIGHT = { ganwol: 1, cheomseong: 1 };
-const im = {}, load = s => im[s] ||= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { delete im[s]; r(null); }; (self.PACK ? PACK(s) : Promise.resolve(s + '?v=12311145')).then(u => i.src = u, i.onerror); });
-const hero = id => `img/${id}${night && NIGHT[id] ? '_n' : ''}_hero.webp`, part = (id, i) => `img/${id}_${i}.webp`;
+let lit = {}; try { lit = JSON.parse(sessionStorage.paldoLit || '{}'); } catch {}
+const keep = () => { try { sessionStorage.paldoLit = JSON.stringify(lit); } catch {} };
+const im = {}, load = s => im[s] ||= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { delete im[s]; r(null); }; (self.PACK ? PACK(s) : Promise.resolve(s)).then(u => i.src = u, i.onerror); });
+const F = (id, k) => `img/${id}_${k}.webp`, btn = (t, f, c = 'lite') => { const b = el('button', c, t); b.onclick = f; return b; };
+const next = () => order.find(i => !lit[i]);
 
-// ---- 그림판. 맞히기 전에는 왼쪽 판에, 맞힌 뒤에는 화면 전체에 놓는다
-let tok = 0; async function show(src, zoom, note) { const t = ++tok, wait = setTimeout(() => t === tok && ($('cap').textContent = '사진을 꺼내는 중…'), 350), ok = await load(src); clearTimeout(wait); if (t !== tok) return; $('cap').textContent = ok ? note || '' : '그림을 불러오지 못했어요. 다시 눌러 주세요.'; if (!ok) return; const s = $('shot'); s.classList.remove('zoom', 'pull'); void s.offsetWidth; s.src = ok.src; s.classList.add('on'); if (zoom && !still) s.classList.add(zoom); }
-const wide = () => document.body.classList.contains('full');
-function cover(iw, ih) { const w = $('stage').clientWidth, h = $('stage').clientHeight; if (!wide()) { const k = Math.max(w / iw, h / ih); return [k * iw, k * ih, (w - k * iw) / 2, (h - k * ih) / 2]; } if (w < h) { const k = Math.max(w / iw, h * .56 / ih); return [k * iw, k * ih, (w - k * iw) / 2, 0]; } const k = Math.max(h / ih, w * .72 / iw); return [k * iw, k * ih, Math.min(0, w * .385 - k * iw / 2), (h - k * ih) / 2]; }
-let camAt = null; function layCam() { const [W, H, x, y] = cover(1600, 1200); Object.assign($('cam').style, { width: W + 'px', height: H + 'px', left: x + 'px', top: y + 'px' }); const p = camAt, s = 2.5; $('cam').style.transform = p ? `translate(${W / 2 - p[0] * W * s}px,${H / 2 - p[1] * H * s}px) scale(${s})` : 'none'; Object.assign($('near').style, { width: W + 'px', height: H + 'px', left: x + 'px', top: y + 'px' }); }
-let lm = [0, 0, 0, 0]; function layMap() { const w = $('stage').clientWidth, h = $('stage').clientHeight, k = Math.min(w / MAPW, h / MAPH * 1.04); let x = Math.max(w - k * MAPW, Math.min(0, w / 2 - k * MAPW * .44)); if (k * MAPW < w) x = (w - k * MAPW) / 2; const y = (h - k * MAPH) / 2; lm = [k * MAPW, k * MAPH, x, y]; const m = $('map'); Object.assign(m.style, { width: lm[0] + 'px', height: lm[1] + 'px', transform: `translate(${x}px,${y}px)` }); }
-function zoomTo(id) { const [, , u, v] = SPOTS[id], k = 3.6, w = $('stage').clientWidth, h = $('stage').clientHeight; $('map').style.transform = `translate(${w / 2 - u * lm[0] * k}px,${h / 2 - v * lm[1] * k}px) scale(${k})`; }
-function pinsMap() { const m = $('map'); m.innerHTML = '<svg viewBox="0 0 1000 800" preserveAspectRatio="none">' + order.map(id => { const [a, b, c, d] = SPOTS[id]; return Math.hypot(a - c, (b - d) * .8) < .012 ? '' : `<line x1="${a * 1000}" y1="${b * 800}" x2="${c * 1000}" y2="${d * 800}"/><circle cx="${c * 1000}" cy="${d * 800}" r="6"/>`; }).join('') + '</svg>'; order.forEach((id, i) => { const ok = won[id] && !free, b = el('button', free ? 'no2' : ok ? 'ok' : '', ok ? '' : free ? i + 1 : '?'); b.style.left = SPOTS[id][0] * 100 + '%'; b.style.top = SPOTS[id][1] * 100 + '%'; if (ok) load(`img/${id}_s.webp`).then(i => i && (b.style.backgroundImage = `url(${i.src})`)); b.setAttribute('aria-label', ok || free ? by[id].short : i + 1 + '번 문제'); b.onclick = () => go(id); m.append(b); }); }
-// 눌러 볼 곳은 숫자 없이 반짝이는 점으로 알려 준다
-function pins() { const P = $('pins'); P.innerHTML = ''; if (!open || !cur || night || mode || tk) return; const [W, H, x, y] = cover(1600, 1200); Object.entries(by[cur].pins).forEach(([k, v], i) => { const p = PINS[cur]?.[k]; if (!p) return; const b = el('button', seen.has(cur + i) ? 'seen' : ''); b.style.left = x + p[0] * W + 'px'; b.style.top = y + p[1] * H + 'px'; b.style.setProperty('--d', i * -.45 + 's'); b.setAttribute('aria-label', v[0]); b.onclick = () => to(i + 1); P.append(b); }); }
-const seen = new Set();
+// ---- 소리
+let ac; const sound = f => { try { ac ||= new (self.AudioContext || self.webkitAudioContext)(); ac.resume(); f(ac, ac.currentTime); } catch {} };
+const tone = (N, g = .1, gap = .09, d = .9) => sound((a, t) => N.forEach((n, i) => { const o = a.createOscillator(), v = a.createGain(), s = t + i * gap; o.type = 'sine'; o.frequency.value = n; v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(g, s + .02); v.gain.exponentialRampToValueAtTime(.0004, s + d); o.connect(v).connect(a.destination); o.start(s); o.stop(s + d); }));
+const S = { found: () => tone([659, 988, 1319]), lit: () => tone([262, 330, 392, 523, 659], .09, .07, 1.6), name: () => tone([523, 784], .1, .1, 1.1), map: () => tone([784, 1047], .08) };
 
-// ---- 문제: 아주 가까이에서 시작해 저절로 조금씩 넓게 보여 준다
-let auto = 0; const HOLD = 9000;
-function go(id) {
-  const jump = !!cur; leave(); cur = id; step = 0; bad.clear(); open = !!won[id] || free; $('bar').hidden = false; $('cap').textContent = '';
-  const sh = a => a.sort(() => Math.random() - .5), kin = sh(KIN.find(k => k.includes(id)).filter(x => x !== id)).slice(0, 2), pool = [...kin, ...sh(order.filter(x => x !== id && !kin.includes(x)))].slice(0, 3); opts = sh([id, ...pool]);
-  $('shot').classList.remove('on'); $('side').innerHTML = ''; if (!jump) zoomTo(id); load(hero(id)); setTimeout(() => { if (cur !== id) return; if (open) tell(); else { full(); talk(); look(); } }, still || jump ? 0 : 620);
+// ---- 그림 한 장을 살아 있게: 물결, 흔들리는 잎, 구름과 구름 그림자, 도는 날개, 손전등
+const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS = `precision highp float;varying vec2 v;uniform sampler2D H,I;uniform float t,lit,near,hint,R,bm;uniform vec2 L,O,T;uniform vec3 hub[3];
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.5+ns(p*2.1+7.)*.28+ns(p*4.3+3.)*.15+ns(p*8.7)*.07;}
+void main(){vec2 a=vec2(1.7778,1.);vec2 uv=(v-.5)*.988+.5;vec3 i=texture2D(I,uv).rgb;uv+=vec2(sin(t*.21),.4*cos(t*.17))*.0036*(.5-min(i.r,.9));
+i=texture2D(I,uv).rgb;float fr=1.-.75*min(i.r,1.);
+vec2 q=uv;q.x+=i.b*(sin(t*1.5+uv.x*46.+uv.y*17.)+.5*sin(t*2.7+uv.x*90.))*.00075;
+vec2 w=vec2(sin(uv.y*210.+t*1.6)+.6*sin(uv.x*70.-t*1.1),.6*sin(uv.x*95.+uv.y*180.+t*1.4))*.00125*fr;
+vec2 qw=uv+w;float gw=smoothstep(.6,1.,i.g)*smoothstep(.6,1.,texture2D(I,qw).g);
+vec3 c=mix(texture2D(H,q).rgb,texture2D(H,qw).rgb,gw);
+float sky=smoothstep(.93,.985,i.r);
+float gn=ns(vec2(uv.x*150.+t*.5,uv.y*420.-t*.9))*ns(vec2(uv.x*90.-t*.7,uv.y*300.+t*.4));c+=gw*smoothstep(.5,.85,gn)*vec3(1.,.93,.78)*.30*smoothstep(.75,.15,i.r);
+float sh=smoothstep(.50,.72,fb(vec2(uv.x*2.2-t*.020,uv.y*3.6+t*.006)));c*=1.-.15*sh*(1.-sky)*(1.-gw*.6);
+float cl=smoothstep(.50,.80,fb(vec2(uv.x*3.2-t*.012,uv.y*8.5+2.)))*smoothstep(.0,.10,uv.y);c=mix(c,vec3(1.,.985,.96),cl*sky*.62);
+for(int k=0;k<3;k++){if(hub[k].z<.001)continue;vec2 d=(uv-hub[k].xy)*a;float l=length(d);if(l>hub[k].z*1.05)continue;float an=t*(.75+.12*float(k))+float(k)*1.3;float m=0.;
+for(int j=0;j<3;j++){float b=an+float(j)*2.0944;vec2 e=vec2(cos(b),sin(b));float x=dot(d,e)/hub[k].z,y=dot(d,vec2(-e.y,e.x))/hub[k].z;float wd=mix(.075,.018,clamp(x,0.,1.))*smoothstep(-.02,.12,x);float px=.0011/hub[k].z;m=max(m,smoothstep(wd+px,wd-px,abs(y-.02))*step(0.,x)*smoothstep(1.,.985,x));}
+m=max(m,smoothstep(.075,.06,l/hub[k].z));c=mix(c,vec3(.93,.90,.86)*(.86+.12*sin(an)),m);}
+float lum=dot(c,vec3(.3,.59,.11));vec3 dk=(mix(vec3(lum),c,.35)*vec3(.115,.165,.27)+vec3(.008,.014,.028))*(1.-.35*length((v-.5)));
+float d=length((v-L)*a)/R;float b=smoothstep(1.,.62,d);float rr=lit*2.4;float o=length((v-O)*a);float rv=lit<.001?0.:smoothstep(rr,rr-.28,o);
+vec3 wm=c*vec3(1.10,1.02,.88)+vec3(.022,.014,0.);vec3 z=mix(dk,wm,b*(1.-rv)*bm);z=mix(z,c,rv);
+z+=vec3(1.,.72,.28)*exp(-pow((d-.93)*(10.-4.*near),2.))*(.05+.65*near)*(1.-rv)*bm;
+z+=vec3(1.,.8,.4)*rv*(1.-lit)*smoothstep(.30,.0,abs(o-rr+.14))*.35;
+float s=length((v-T)*a);z+=vec3(1.,.84,.48)*hint*(.55+.45*sin(t*5.))*(exp(-s*s*900.)*.75+exp(-s*s*130.)*.22)*(1.-rv);
+gl_FragColor=vec4(z,1.);}`;
+const cv = $('gl'); let G = null, U = {}, tx = [], ready = '';
+function boot() {
+  G = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!G) return;
+  const mk = (t, s) => { const x = G.createShader(t); G.shaderSource(x, s); G.compileShader(x); if (!G.getShaderParameter(x, G.COMPILE_STATUS)) { console.warn(G.getShaderInfoLog(x)); return null; } return x; }, a = mk(G.VERTEX_SHADER, VS), b = mk(G.FRAGMENT_SHADER, FS); if (!a || !b) { G = null; return; }
+  const p = G.createProgram(); G.attachShader(p, a); G.attachShader(p, b); G.linkProgram(p); if (!G.getProgramParameter(p, G.LINK_STATUS)) { G = null; return; } G.useProgram(p);
+  G.bindBuffer(G.ARRAY_BUFFER, G.createBuffer()); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), G.STATIC_DRAW); const l = G.getAttribLocation(p, 'p'); G.enableVertexAttribArray(l); G.vertexAttribPointer(l, 2, G.FLOAT, false, 0, 0);
+  for (const n of ['H', 'I', 't', 'lit', 'near', 'hint', 'R', 'bm', 'L', 'O', 'T', 'hub']) U[n] = G.getUniformLocation(p, n); G.uniform1i(U.H, 0); G.uniform1i(U.I, 1);
+  tx = [0, 1].map(i => { const t = G.createTexture(); G.activeTexture(G.TEXTURE0 + i); G.bindTexture(G.TEXTURE_2D, t); for (const [k, v] of [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR]]) G.texParameteri(G.TEXTURE_2D, k, v); return t; }); ready = '';
 }
-const full = () => { document.body.classList.add('full'); layMap(); layCam(); void $('cam').offsetWidth; $('cam').style.transition = ''; };
-function look() { clearTimeout(auto); const id = cur, far = step > 1; show(far ? hero(id) : part(id, PART[id][step]), far ? 'zoom' : 'pull'); if (!far) { load(step ? hero(id) : part(id, PART[id][1])); auto = setTimeout(more, HOLD); } }
-function more() { if (!cur || open || step > 1) return; step++; look(); const h = $('talk').querySelector('.hintx'); if (h) { h.textContent = hintOf(); h.classList.remove('in'); void h.offsetWidth; h.classList.add('in'); } if (step > 1) { const q = $('talk').querySelector('.tip'); if (q) q.textContent = ''; } }
-const hintOf = () => by[cur].hints[step].replace(/’(?=[가-힣])/g, '’\u2060');
-function guess(id, b) { if (open) return; if (id === cur) return win(); bad.add(id); snd(-5); b.classList.add('no'); b.disabled = true; more(); }
-function win() { won[cur] = 1; keep(); open = true; pinsMap(); tell(); snd(0); boom(); }
-function leave() { tok++; clearTimeout(auto); mode = ''; night = false; tk = 0; camAt = null; stopClip(); closeToy(); document.body.classList.remove('full', 'nt'); $('near').classList.remove('on'); $('ph').classList.remove('on'); $('talk').hidden = true; $('talk').innerHTML = ''; $('pins').innerHTML = ''; $('cred').textContent = ''; $('cam').style.transition = 'none'; layCam(); }
-function home() { leave(); cur = null; open = false; $('shot').classList.remove('on', 'zoom', 'pull'); $('cap').textContent = ''; $('bar').hidden = true; layMap(); pinsMap(); side(); }
-const btn = (x, f, c = 'big') => { const b = el('button', c, x); b.onclick = () => f(b); return b; };
+boot(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { boot(); if (cur) paint(cur); });
+async function paint(id) { const [h, i] = await Promise.all([load(F(id, 'hero')), load(F(id, 'i'))]); if (cur !== id) return false; if (!h) return null; if (G && i) { G.activeTexture(G.TEXTURE0); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, h); G.activeTexture(G.TEXTURE1); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, i); } else { G = null; cv.hidden = true; $('still').hidden = $('dark').hidden = false; $('still').src = h.src; } ready = id; return true; }
 
-// ---- 구경: 한 화면에 이름과 한 문장. 반짝이는 곳을 누르면 바로 다가가 설명한다
-const NP = () => Object.keys(by[cur].pins).length;
-function tell() { clearTimeout(auto); if (!wide()) full(); tk = 0; mode = ''; whole(); talk(); for (let i = 0; i < NP(); i++) load(part(cur, i)); }
-// 전체 모습으로 돌아온다
-function whole() { const id = cur, k = id + (night && NIGHT[id] ? '_n' : ''); camAt = null; layCam(); $('near').classList.remove('on'); $('ph').classList.remove('on'); $('cred').textContent = ''; document.body.classList.toggle('nt', night && id !== 'ganwol'); show(hero(id), false, '').then(() => { if (id === cur && open && !camAt && mode !== 'photo') { pins(); if (!clip || clip.key !== k) play(k); else if (clip.video) $('vd').play().catch(() => {}); } }); }
-let nearT = 0; function near(i) { const id = cur, k = Object.keys(by[id].pins)[i], n = $('near'); clearTimeout(nearT); $('pins').innerHTML = ''; n.classList.remove('on'); camAt = PINS[id][k]; layCam(); nearT = setTimeout(async () => { const m = await load(part(id, i)); if (cur !== id || tk !== i + 1 || mode || !m) return; $('vd').pause(); n.src = m.src; n.classList.remove('drift'); void n.offsetWidth; n.classList.add('on'); if (!still) n.classList.add('drift'); }, still ? 0 : 800); }
-function to(n) { if (!cur || !open) return; if (mode) { mode = ''; night = false; closeToy(); } clearTimeout(nearT); tk = Math.max(0, Math.min(NP(), n)); if (tk) { seen.add(cur + (tk - 1)); $('ph').classList.remove('on'); near(tk - 1); } else whole(); talk(); }
-// 리모컨과 화살표: 문제에서는 더 보여 주고, 구경에서는 반짝이는 곳을 차례로 돈 뒤 다음 장소로 간다
-function fwd() { if (mode) return; if (!open) return more(); tk < NP() ? to(tk + 1) : nextPlace(); }
-function back1() { if (!mode && open && tk) to(tk - 1); }
-function nextPlace() { const L = free ? order : order.filter(x => !won[x]); L.length ? go(L.find(x => order.indexOf(x) > order.indexOf(cur)) || L[0]) : home(); }
-const fit = s => { const w = Math.max(...s.split(' ').map(x => x.length)), n = s.length; return w > 7 ? 'xs' : w > 5 || n > 12 ? 'sm' : w > 4 || n > 6 ? 'md' : ''; };
-function talk() {
-  const T = $('talk'), p = by[cur]; T.hidden = !!mode; T.innerHTML = ''; $('undo').hidden = !mode; $('back').hidden = !!mode; if (T.hidden) return; const B = el('div', 'body'); T.append(B); T.classList.toggle('qz', !open);
-  if (!open) { const O = el('div', 'opt'); opts.forEach(id => { const b = btn(by[id].short, x => guess(id, x), bad.has(id) ? 'no' : ''); b.disabled = bad.has(id); O.append(b); }); const N = el('div', 'nav'); N.append(step < 2 ? el('span', 'tip', '그림을 누르면 더 보여요') : el('span'), btn('정답', win)); B.append(el('p', 'hintx', hintOf()), O); T.append(N); return; }
-  if (tk) { const v = Object.values(p.pins)[tk - 1]; B.append(el('h2', fit(v[0]), v[0]), el('p', 'say', v[1])); const N = el('div', 'nav'); N.append(el('span'), btn('전체 보기', () => to(0), 'big y')); T.append(N); return; }
-  B.append(el('span', 'at', p.at), el('h2', fit(p.name), p.name), el('p', 'say', p.one)); const N = el('div', 'nav go'), ty = TOYS[cur]; if (ty) N.append(btn(ty.name, () => { mode = 'toy'; talk(); $('pins').innerHTML = ''; openToy(cur); }, 'big y')); if (PHOTO[cur] && !self.claude) N.append(btn('진짜 사진', photo)); N.append(btn(free || order.some(x => !won[x]) ? '다음 장소' : '지도로', nextPlace, 'big r')); T.append(N);
-}
-function undo() { mode = ''; night = false; closeToy(); tk = 0; whole(); talk(); }
-async function photo() { const p = PHOTO[cur], id = cur; if (!p) return; mode = 'photo'; talk(); $('pins').innerHTML = ''; stopClip(); $('cap').textContent = '진짜 사진을 가져오는 중…'; const m = await load(`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p[0])}?width=1600`); if (cur !== id || mode !== 'photo') return; if (!m) { undo(); setTimeout(() => $('cap').textContent = '사진을 불러오지 못했어요. 인터넷을 확인해 주세요.', 60); return; } $('ph').src = m.src; $('ph').classList.add('on'); $('cap').textContent = '진짜 모습이에요'; const c = $('cred'); c.textContent = '사진 '; const a = el('a', '', `${p[1]} · ${p[2]} · 위키미디어 공용`); a.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[0]); a.target = '_blank'; a.rel = 'noopener'; c.append(a); }
-
-function side() {
-  const S = $('side'); S.innerHTML = ''; S.scrollTop = 0; if (cur) return; const L = order.filter(x => !won[x]), n = order.length - L.length;
-  if (free) { const G = el('div', 'names'); order.forEach((id, i) => { const nm = NICK[id] || by[id].short, b = btn(nm, () => go(id), nm.length > 5 ? 'l' : ''); b.prepend(el('b', '', i + 1)); G.append(b); }); S.append(el('h1', '', '어디로 갈까?'), G); }
-  else S.append(el('h1', 'hi', L.length ? '여기는 어디일까?' : '모두 찾았어요!'), el('p', 'dim', !n ? '가까이에서 본 한 조각으로 어디인지 맞혀 보세요.' : L.length ? '맞힌 곳은 지도에 그림이 생겨요.' : '지도에서 다시 가 보고 싶은 곳을 눌러요.'), el('div', 'sp'), ...(L.length ? [btn(n ? '이어서 가기' : '출발!', () => go(L[0]), 'big r start')] : []), btn('어느 도에 있을까?', timeline, 'big y'));
-  const T = el('div', 'two sm'); T.append(btn(free ? '맞히기로' : '이름 보기', () => { free = !free; pinsMap(); side(); }), btn('선생님 대본', script)); if (n && !free) { T.classList.add('t3'); T.append(btn('처음부터', b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '지울까요?'; return; } won = {}; keep(); home(); })); } S.append(T);
-}
-
-// ---- 움직이는 조각: 움직이는 곳만 투명 그림으로 겹쳐 그린다
-const FPS = 9; let spd = 1, clip = null, clipTok = 0, raf = 0;
-function stopClip() { clipTok++; clip = null; cancelAnimationFrame(raf); $('mv').classList.remove('on'); const v = $('vd'); v.classList.remove('on'); v.pause(); }
-const vsrc = {}, video = k => vsrc[k] ||= (self.PACK ? PACK(`img/${k}.mp4`).then(u => { if (!u.startsWith('data:')) return u; const s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: 'video/mp4' })); }) : Promise.resolve(`img/${k}.mp4?v=12311145`));
-async function play(key) { stopClip(); const c = CLIPS[key], t = clipTok; if (!c || c.full || still) return; if (c.v) { let u; try { u = await video(key); } catch { delete vsrc[key]; return; } if (t !== clipTok) return; const v = $('vd'); clip = { key, video: true }; if (v.dataset.k !== key) { v.dataset.k = key; v.src = u; } v.playbackRate = spd; try { await v.play(); } catch { return; } if (t === clipTok) v.classList.add('on'); return; } const F = await Promise.all(Array.from({ length: c.n }, (_, i) => load(`img/${key}_f${i}.webp`))); if (t !== clipTok || !F.every(Boolean)) return; clip = { key, c, F, t0: performance.now(), ph: 0, sp: spd, pick: null }; layClip(); draw(performance.now()); $('mv').classList.add('on'); }
-function layClip() { if (!clip || clip.video) return; const b = clip.c.box, m = $('mv'); m.width = clip.F[0].naturalWidth; m.height = clip.F[0].naturalHeight; Object.assign(m.style, { left: b[0] * 100 + '%', top: b[1] * 100 + '%', width: (b[2] - b[0]) * 100 + '%', height: (b[3] - b[1]) * 100 + '%' }); clip.last = null; }
-function draw(now) { if (!clip || clip.video) return; const { c, F, pick } = clip; clip.ph += Math.min(400, Math.max(0, now - clip.t0)) / 1000 * FPS * clip.sp; clip.t0 = now; const p = pick ?? clip.ph, i = Math.floor(p), k = c.xf && pick == null ? Math.round((p - i) * 4) / 4 : 0, key = i % c.n + '|' + k; if (key !== clip.last && !document.hidden) { clip.last = key; const g = $('mv').getContext('2d'), w = g.canvas.width, h = g.canvas.height; g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - k; g.drawImage(F[i % c.n], 0, 0, w, h); if (k) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(F[(i + 1) % c.n], 0, 0, w, h); } } if (pick == null) raf = requestAnimationFrame(draw); }
-
-// ---- 소리와 색종이
-let ac; function snd(k) { try { ac ||= new (self.AudioContext || self.webkitAudioContext)(); ac.resume(); (k < 0 ? [[0, 0], [-3, .16]] : [[0, 0], [4, .1], [7, .2], [12, .3], [16, .42]]).forEach(([n, t]) => { const o = ac.createOscillator(), g = ac.createGain(), a = ac.currentTime + t; o.type = k < 0 ? 'triangle' : 'sine'; o.frequency.value = (k < 0 ? 262 : 523) * 2 ** (n / 12); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.25, a + .01); g.gain.exponentialRampToValueAtTime(.001, a + .6); o.connect(g).connect(ac.destination); o.start(a); o.stop(a + .65); }); } catch {} }
-function boom() { if (still) return; const c = $('cf'), x = c.getContext('2d'), W = c.width = $('stage').clientWidth, H = c.height = $('stage').clientHeight, C = ['#e2492f', '#ffc247', '#fff4df', '#1f8a72', '#5aa7d6'], P = Array.from({ length: 140 }, (_, i) => ({ x: W / 2, y: H * .55, vx: (Math.random() - .5) * W * .024, vy: -Math.random() * H * .034 - 4, r: Math.random() * 6, w: 10 + Math.random() * 16, c: C[i % 5] })); let t0 = performance.now(), l = t0; (function f(n) { const d = Math.min(3, (n - l) / 16.7); l = n; x.clearRect(0, 0, W, H); if (n - t0 > 2600) return; for (const p of P) { p.vy += .45 * d; p.x += p.vx * d; p.y += p.vy * d; p.r += .12 * d; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w * .3 * Math.abs(Math.cos(p.r * 2)), p.w, p.w * .6 * Math.abs(Math.cos(p.r * 2))); x.restore(); } requestAnimationFrame(f); })(t0); }
-
-// ---- 해 보기 판
-function closeToy() { const t = $('toy'); if (t.stop) { t.stop(); t.stop = null; } t.hidden = true; t.className = ''; t.innerHTML = ''; }
-function openToy(id) { closeToy(); $('pins').innerHTML = ''; const t = $('toy'); t.hidden = false; $('cap').textContent = ''; if (!TOYS[id].clear) stopClip(); t.stop = TOYS[id].run(t, { el, btn, snd, boom, load, sound, still, setNight(v, i) { const ch = night !== v; night = v; const k = cur + (v ? '_n' : ''), pk = () => { if (clip && i != null) { clip.pick = i; clip.last = null; draw(0); } }; if (ch || !clip) { stopClip(); document.body.classList.toggle('nt', night && cur !== 'ganwol'); show(hero(cur), false, '').then(() => play(k)).then(pk); } else pk(); }, speed(v) { spd = v; $('vd').playbackRate = v || .05; if (clip) clip.sp = v; }, frame(i) { load(`img/${cur}_f${i}.webp`).then(m => { if (m && mode === 'toy') { tok++; $('shot').classList.remove('zoom'); $('shot').src = m.src; } }); }, clip: CLIPS[id] }) || null; }
-function sound(f) { try { ac ||= new (self.AudioContext || self.webkitAudioContext)(); ac.resume(); f(ac, ac.currentTime); } catch {} }
-
-// ---- 어느 도에 있을까: 다섯 곳을 보고 도 이름을 고른다
-const DO = Object.fromEntries('서울 경기 강원 충북 충남 전북 전남 경북 경남 부산 제주'.split(' ').map(d => [d, d]));
-function timeline() {
-  const R = $('tl'), mix = a => [...a].sort(() => Math.random() - .5), L = mix(PLACES).slice(0, 5); let k = 0, ok = 0; R.hidden = false;
-  const next = () => { R.innerHTML = ''; const h = el('header'); h.append(el('h1', '', k < 5 ? `${k + 1}번째 여행지` : '여행 끝!'), btn('새로 뽑기', timeline, 'big y'), btn('닫기', () => { R.hidden = true; R.innerHTML = ''; }, 'big r')); R.append(h); if (k === 5) { R.append(el('p', 'msg', `다섯 곳 가운데 ${ok}곳을 한 번에 맞혔어요!`)); const line = el('div', 'line'); L.forEach(p => { const c = el('div', 'slot f'), t = el('div', 'tx', p.short), m = el('div', 'im'); t.prepend(el('b', '', DO[p.do])); load(`img/${p.id}_s.webp`).then(i => i && (m.style.backgroundImage = `url(${i.src})`)); c.append(m, t); line.append(c); }); R.append(line); snd(0); $('cf').style.zIndex = 9; boom(); return; }
-    const p = L[k], b = el('div', 'where'), im = el('div', 'im'), q = el('div', 'opt'), msg = el('p', 'msg', `${p.name}${josa(p.name, '은', '는')} 어디에 있을까요?`); let first = true; load(`img/${p.id}_hero.webp`).then(i => i && (im.style.backgroundImage = `url(${i.src})`)); const near = mix(Object.keys(DO).filter(d => d !== p.do)).slice(0, 3); mix([p.do, ...near]).forEach(d => { const x = btn(DO[d], () => { if (b.done) return; if (d !== p.do) { first = false; x.classList.add('no'); x.disabled = true; snd(-5); return; } b.done = 1; if (first) ok++; x.classList.add('good'); snd(0); msg.textContent = `맞아요! ${p.at}에 있어요.`; q.append(btn(k < 4 ? '다음 여행지' : '모아 보기', () => { k++; next(); }, 'y')); }, ''); q.append(x); }); b.append(im, q); R.append(msg, b); }; next();
+// ---- 손전등
+let cur = null, phase = 'map', B = [0, 0, 1, 1], L = [.5, .4], A = [.5, .4], O = [.5, .5], near = 0, hint = 0, hintOn = 0, litv = 0, beam = 0, touched = false, dwell = 0, t0 = 0, last = 0, idle = 0;
+function lay() { const w = innerWidth, h = innerHeight, k = w / h < 1.25 ? w / 16 : Math.max(w / 16, h / 9), W = k * 16, H = k * 9; B = [(w - W) / 2, w / h < 1.25 ? Math.max(0, h * .36 - H / 2) : (h - H) * .5, W, H]; for (const e of [cv, $('still')]) Object.assign(e.style, { left: B[0] + 'px', top: B[1] + 'px', width: W + 'px', height: H + 'px' }); const d = Math.min(devicePixelRatio || 1, 1920 / W); cv.width = Math.round(W * d); cv.height = Math.round(H * d); layMap(); }
+const RAD = .20, goal = () => FIND[cur].at, dist = (p, q) => Math.hypot((p[0] - q[0]) * 16 / 9, p[1] - q[1]);
+const nearest = p => goal().reduce((m, g) => dist(p, g) < dist(p, m) ? g : m);
+function aim(e) { const x = (e.clientX - B[0]) / B[2], y = (e.clientY - B[1]) / B[3], up = e.pointerType === 'touch' ? .085 * Math.min(1, Math.max(0, (.98 - y) / .3)) : 0; A = [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y - up))]; touched = true; idle = 0; }
+$('pic').addEventListener('pointermove', e => phase === 'dark' && (e.pointerType !== 'touch' || e.isPrimary) && aim(e));
+$('pic').addEventListener('pointerdown', e => { if (phase !== 'dark' || e.target.closest('button')) return; aim(e); if (dist(A, nearest(A)) < .085) { L = [...A]; found(); } });
+function frame(n) {
+  requestAnimationFrame(frame); const dt = Math.min(.1, (n - last) / 1000); last = n; if (!cur || ready !== cur || document.hidden) return; const t = still ? 0 : (n - t0) / 1000 + 20;
+  if (phase === 'dark') {
+    idle += dt; if (!touched && !still) A = [.5 + .26 * Math.sin(n / 2300), .42 + .16 * Math.sin(n / 1500)];
+    const f = 1 - Math.pow(.0006, dt); L = [L[0] + (A[0] - L[0]) * f, L[1] + (A[1] - L[1]) * f]; beam = Math.min(1, beam + dt * 1.6); const g = nearest(L), d = dist(L, g); near += ((touched ? Math.max(0, 1 - d / .26) : 0) - near) * Math.min(1, dt * 7);
+    dwell = touched && d < .075 ? dwell + dt : 0; if (idle > 25 || (hintOn -= dt) > 0) hint = Math.min(1, hint + dt * 2); else hint = Math.max(0, hint - dt * 2); if (dwell > .65) found();
+  } else { hint = Math.max(0, hint - dt * 3); near = Math.max(0, near - dt * 2); if (phase !== 'found') litv = still ? 1 : Math.min(1, litv + dt / 1.7); }
+  const e = litv * litv * (3 - 2 * litv), T = goal()[0];
+  if (!G) { const c = $('dark').style; c.background = litv > .5 ? 'none' : `radial-gradient(circle ${RAD * B[3]}px at ${B[0] + L[0] * B[2]}px ${B[1] + L[1] * B[3]}px,transparent 55%,rgba(9,15,26,.86) 100%)`; return; }
+  G.viewport(0, 0, cv.width, cv.height); G.uniform1f(U.t, t); G.uniform1f(U.lit, e); G.uniform1f(U.near, near); G.uniform1f(U.hint, hint); G.uniform1f(U.R, RAD * (1 + .12 * near)); G.uniform1f(U.bm, beam); G.uniform2f(U.L, L[0], L[1]); G.uniform2f(U.O, O[0], O[1]); G.uniform2f(U.T, T[0], T[1]); G.uniform3fv(U.hub, new Float32Array(cur === 'daegwal' ? HUB : 9)); G.drawArrays(G.TRIANGLES, 0, 3);
 }
 
-// ---- 대본
-function script() {
-  const R = $('script').firstElementChild, one = cur && open ? [by[cur]] : PLACES; R.innerHTML = ''; R.append(btn('수업 화면으로', () => { $('script').hidden = true; if (location.hash === '#script') history.replaceState(null, '', location.pathname); }, 'x'), el('h1', '', one.length > 1 ? '팔도 명소 수업 대본' : one[0].name)); if (one.length > 1) R.append(el('p', 'say', INTRO.open), el('p', '', INTRO.note));
-  one.forEach(p => { const s = el('section'); s.append(el('h2', '', `${p.name}`), el('p', '', p.at), el('p', 'say', p.say)); p.qa.forEach(([q, a]) => s.append(el('b', '', q), el('p', '', a))); s.append(el('b', '', '더 들려줄 이야기'), el('p', '', p.more), el('b', '', '근거 자료')); p.src.forEach(([t, u]) => { const w = el('p'), a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; w.append(a); s.append(w); }); R.append(s); }); if (one.length > 1) R.append(el('p', 'say', INTRO.close)); R.append(el('p', '', CHECKED + '에 확인했습니다. 모형은 실제 사진을 보고 만들었고, 크기와 배치는 보기 좋게 바꿨습니다.')); $('script').hidden = false; $('script').scrollTop = 0;
+// ---- 진행: 지도 → 어둠 → 찾음 → 불 켜기 → 이름 → 이야기 → 지도
+const say = (x, c = 'ask', small) => { $('pic').classList.toggle('f', phase === 'found'); const s = $('say'), n = s.cloneNode(false); n.removeAttribute('style'); n.className = c; n.textContent = x; if (small) n.append(el('small', '', small)); s.replaceWith(n); if (c === 'ask' && phase !== 'found' && innerWidth / innerHeight > 1.1) { n.style.whiteSpace = 'nowrap'; for (let f = 4.6; f >= 3.4 && (n.style.setProperty('--f', f), n.scrollWidth > innerWidth * .735 || n.offsetWidth > innerWidth * .735); f -= .1); if (n.scrollWidth > n.offsetWidth + 2) n.style.whiteSpace = ''; } }, acts = (...b) => $('bts').replaceChildren(...b);
+let main = null; const big = (t, f) => { main = f; return btn(t, f, 'go'); };
+function bar() { const T = $('top'); T.replaceChildren(); if (cur) T.append(btn('지도', () => home())); T.append(btn('선생님', menu)); }
+const shut = () => { $('iris').hidden = $('ph').hidden = $('cred').hidden = true; $('ph').removeAttribute('src'); };
+async function go(id) {
+  if (cur) shut(); cur = id; phase = 'wait'; litv = 0; beam = 0; near = hint = hintOn = dwell = idle = 0; touched = false; L = [.5, .42]; A = [.5, .42]; ready = ''; $('menu').hidden = true; bar(); acts(); say(''); main = null; const ok = await paint(id); if (ok === false) return; if (ok === null) { cur = null; bar(); alert('그림을 불러오지 못했어요. 다시 눌러 주세요.'); return home(); }
+  t0 = performance.now(); $('pic').classList.add('on'); phase = 'dark'; load(F(id, 'z')); say(FIND[id].ask); acts(btn('힌트', () => { hintOn = 4; idle = 0; })); main = () => { hintOn = 4; };
 }
-$('back').onclick = home; $('undo').onclick = undo;
-$('stage').addEventListener('click', e => { if (!cur || mode || e.target.closest('button,a,#talk')) return; if (!open) more(); else if (tk) to(0); });
-addEventListener('keydown', e => { const K = e.key; if (K === 'Escape') { if (!$('tl').hidden) $('tl').hidden = true; else if (!$('script').hidden) $('script').hidden = true; else if (mode) undo(); else if (cur) home(); return; } if (!cur || mode || !$('script').hidden) return; if (K === 'ArrowRight' || K === 'PageDown') { e.preventDefault(); fwd(); } else if (K === 'ArrowLeft' || K === 'PageUp') { e.preventDefault(); back1(); } });
-new ResizeObserver(() => { layMap(); const c = $('cam'); c.style.transition = 'none'; layCam(); void c.offsetWidth; c.style.transition = ''; if (cur) { pins(); if (clip) { layClip(); draw(performance.now()); } } }).observe($('stage')); home(); if (location.hash === '#script') script(); self.SEOUL = self.PAL = { go, win, home, to, fwd, more, get at() { return { cur, tk, step, mode, open, clip: clip && clip.key }; } };
+async function found() {
+  if (phase !== 'dark') return; phase = 'found'; O = [...nearest(L)]; A = [...O]; S.found(); const id = cur, z = await load(F(id, 'z')); if (cur !== id || phase !== 'found') return; const I = $('iris'), i = I.firstChild; if (z) { i.src = z.src; const n = i.cloneNode(); i.replaceWith(n); I.style.setProperty('--x', B[0] + O[0] * B[2] + 'px'); I.style.setProperty('--v', B[1] + O[1] * B[3] + 'px'); I.hidden = true; void I.offsetWidth; I.hidden = false; } say(FIND[id].wow); acts(big('불 켜기', light));
+}
+function light() { if (phase !== 'found') return; phase = 'lit'; shut(); S.lit(); say('여기는 어디일까요?'); acts(btn('진짜 모습', photo), big('이름 보기', name)); }
+function name() { phase = 'name'; shut(); S.name(); const p = by[cur]; say(p.short, 'nm' + (p.short.length > 5 ? ' lg' : ''), p.at); acts(btn('진짜 모습', photo), big('이야기하기', talk)); }
+function talk() { phase = 'talk'; shut(); say(FIND[cur].talk); acts(big('지도에 불 켜기', () => home(cur))); }
+async function photo() {
+  if (!$('ph').hidden) { shut(); return; } const id = cur, p = PHOTO[id], ph = phase, b = $('bts').firstChild; if (!p) return; b.textContent = '가져오는 중'; const m = await load(`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p[0])}?width=1600`); if (cur !== id || phase !== ph) return; b.textContent = m ? '진짜 모습' : '인터넷이 없어요'; if (!m) return;
+  $('ph').src = m.src; $('ph').hidden = false; const c = $('cred'); c.textContent = '사진 '; const a = el('a', '', `${p[1]} · ${p[2]} · 위키미디어 공용`); a.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[0]); a.target = '_blank'; a.rel = 'noopener'; c.append(a); c.hidden = false;
+}
+
+// ---- 지도: 다녀온 곳마다 불이 켜진다
+function layMap() { const w = innerWidth, h = innerHeight, tall = w / h < 1.1, k = tall ? Math.min(w / MAPW / .62, h * .62 / MAPH) : h / MAPH * 1.02, W = k * MAPW, H = k * MAPH; Object.assign($('land').style, { width: W + 'px', height: H + 'px', left: (tall ? w * .5 : w * .225) - W * .375 + 'px', top: (tall ? h * .29 : h * .5) - H * .47 + 'px', fontSize: W * .012 + 'px' }); }
+function home(id) {
+  const fresh = id && !lit[id] ? id : null; if (fresh) { lit[id] = 1; keep(); } cur = null; phase = 'map'; shut(); $('pic').classList.remove('on'); bar(); const n = Object.keys(lit).length, nx = next(), D = $('land'); D.replaceChildren(el('div', 'g')); D.style.setProperty('--b', .36 + .64 * n / order.length);
+  for (const i of order) { const b = btn('', () => go(i), lit[i] ? 'lit' + (i === fresh ? ' new' : '') : i === nx ? 'next' : ''); b.style.left = SPOTS[i][0] * 100 + '%'; b.style.top = SPOTS[i][1] * 100 + '%'; b.setAttribute('aria-label', lit[i] ? by[i].short : '불 꺼진 곳'); if (lit[i]) load(F(i, 's')).then(m => m && (b.style.backgroundImage = `url(${m.src})`)); D.append(b); }
+  const M = $('mt'), T = !n ? ['불 꺼진 팔도를\n우리 반이 켜요', '손전등으로 비춰서 찾아봐요.'] : !nx ? ['팔도에 불이\n다 켜졌어요!', ''] : fresh ? [`${by[fresh].short}에\n불이 켜졌어요`, ''] : ['다음은\n어디로 갈까요?', '']; const h = el('h1', '', T[0]); h.style.whiteSpace = 'pre-line'; M.replaceChildren(h); if (T[1]) M.append(el('p', '', T[1])); M.append(nx ? big(n ? '다음 여행' : '출발', () => go(nx)) : big('가고 싶은 곳', wish)); if (nx) { load(F(nx, 'hero')); load(F(nx, 'i')); } if (fresh) { S.map(); if (!nx) boom(); }
+}
+function wish() { const R = $('fin'), h = el('header'); h.append(el('h2', '', '나는 어디에 가고 싶어요?'), btn('닫기', () => R.hidden = true)); const g = el('div', 'gr'); order.forEach(i => { const b = btn('', () => { R.hidden = true; cur = i; phase = 'wish'; litv = 1; ready = ''; paint(i).then(ok => { if (!ok) return; $('pic').classList.add('on'); bar(); const s = by[i].short; say(`나는 ${s}에 가고 싶어요. 왜냐하면…`); acts(big('다른 친구', () => { home(); wish(); })); }); }, ''); b.append(el('span', '', by[i].short)); load(F(i, 's')).then(m => m && (b.style.backgroundImage = `url(${m.src})`)); g.append(b); }); R.replaceChildren(h, g); R.hidden = false; }
+function menu() { const R = $('menu'), h = el('header'); h.append(el('h2', '', '이름 보고 고르기'), btn('닫기', () => R.hidden = true)); const g = el('div', 'names'); order.forEach(i => { const b = btn(by[i].short, () => go(i), lit[i] ? 'lit' : ''); g.append(b); }); const r = el('div', 'row'); r.append(btn('수업 대본', script), btn('가고 싶은 곳 고르기', () => { R.hidden = true; wish(); }), btn('처음부터', () => { lit = {}; keep(); R.hidden = true; home(); }), btn('크게 보기', () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} })); R.replaceChildren(h, g, r); R.hidden = false; }
+function script() { const D = $('script'), R = D.firstElementChild, add = (p, t, c, x) => { const e = el(t, c, x); p.append(e); return e; }; R.replaceChildren(btn('닫기', () => D.hidden = true, 'x')); add(R, 'h1', '', '팔도 명소 수업 대본'); add(R, 'p', 'say', INTRO.open); add(R, 'p', '', INTRO.note);
+  add(R, 'p', '', '한 곳에 2분쯤 걸려요. 한 아이가 칠판에서 손전등을 움직이고, 나머지는 자리에서 말로 도와요. 찾으면 ‘불 켜기’, 아이들이 이름을 말하면 ‘이름 보기’, 짝과 이야기한 뒤 ‘지도에 불 켜기’를 눌러요. 키보드나 발표용 리모컨의 다음 단추로도 넘어가요.');
+  for (const i of order) { const p = by[i], s = add(R, 'section'); add(s, 'h2', '', `${p.name} · ${p.at}`); add(s, 'b', '', '찾기'); add(s, 'p', '', FIND[i].ask); add(s, 'b', '', '찾으면'); add(s, 'p', '', FIND[i].wow); add(s, 'b', '', '이름을 연 뒤'); add(s, 'p', 'say', p.say); add(s, 'b', '', '짝과 이야기'); add(s, 'p', '', FIND[i].talk); add(s, 'b', '', '아이들이 물어보면'); p.qa.forEach(([q, a]) => add(s, 'p', '', `${q} ${a}`)); add(s, 'p', '', p.more); const r = add(s, 'p', '', '출처: '); p.src.forEach(([t, u], k) => { if (k) r.append(', '); const a = add(r, 'a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; }); }
+  add(R, 'p', 'say', INTRO.close); add(R, 'p', '', `내용 확인: ${CHECKED}`); D.hidden = false; D.scrollTop = 0; }
+function boom() { if (still) return; const c = $('cf'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight, C = ['#e2492f', '#ffc247', '#fff4df', '#1f8a72', '#5aa7d6'], P = Array.from({ length: 150 }, (_, i) => ({ x: W / 2, y: H * .5, vx: (Math.random() - .5) * W * .024, vy: -Math.random() * H * .034 - 4, r: Math.random() * 6, w: 10 + Math.random() * 16, c: C[i % 5] })); const s = performance.now(); let l = s; (function f(n) { const d = Math.min(3, (n - l) / 16.7); l = n; x.clearRect(0, 0, W, H); if (n - s > 3200) return; for (const p of P) { p.vy += .4 * d; p.x += p.vx * d; p.y += p.vy * d; p.r += .12 * d; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; const q = Math.abs(Math.cos(p.r * 2)); x.fillRect(-p.w / 2, -p.w * .3 * q, p.w, p.w * .6 * q); x.restore(); } requestAnimationFrame(f); })(s); }
+addEventListener('keydown', e => { const O = ['script', 'fin', 'menu'].find(i => !$(i).hidden); if (O) { if (e.key === 'Escape') $(O).hidden = true; return; } if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { if (e.repeat) return; if ((e.key === ' ' || e.key === 'Enter') && document.activeElement?.closest?.('button')) return; e.preventDefault(); main?.(); } else if (['ArrowLeft', 'PageUp', 'Escape'].includes(e.key) && cur) { e.preventDefault(); home(); } });
+addEventListener('resize', lay); lay(); home(); requestAnimationFrame(frame);
+self.PAL = { go, home, get at() { return { cur, phase, ready, gl: !!G, litv, L }; }, aim: (x, y) => { A = [x, y]; touched = true; } };
 }

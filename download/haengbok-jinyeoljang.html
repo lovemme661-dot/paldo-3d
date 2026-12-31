@@ -726,7 +726,7 @@ const Card = (() => {
     // 옛날 벽지 줄무늬
     c.fillStyle = 'rgba(255,255,255,.34)'; for (let i = 0; i < 14; i++) c.fillRect(i * 122 + 10, 0, 58, H); const px = W / 2, py = 1130, R = 1230;
     // 제목
-    c.textAlign = 'left'; c.fillStyle = deep; let z = fitf(c, call(s.name), F.g, 150, 900); c.fillText(call(s.name), 96, 222); z = fitf(c, '행복 진열장', F.g, 250, W - 192); c.fillStyle = ink; c.fillText('행복 진열장', 88, 450); c.textAlign = 'right'; c.fillStyle = deep; c.font = F.B(42); c.fillText(S.cls, W - 96, 112); c.fillText(s.at || '', W - 96, 168); if (s.ts) c.fillText(clockOf(s.ts) + ' 잠금', W - 96, 224);
+    c.textAlign = 'left'; c.fillStyle = deep; let z = fitf(c, call(s.name), F.g, 136, 860); c.fillText(call(s.name), 96, 200); z = fitf(c, '행복 진열장', F.g, 228, W - 192); c.fillStyle = ink; c.fillText('행복 진열장', 88, 450); c.textAlign = 'right'; c.fillStyle = deep; c.font = F.B(42); c.fillText(S.cls, W - 96, 112); c.fillText(s.at || '', W - 96, 168); if (s.ts) c.fillText(clockOf(s.ts) + ' 잠금', W - 96, 224);
     // 진열장
     const n = s.items.length, bi = Math.min(s.best || 0, Math.max(0, n - 1)), L = slots(n, bi), w = R * CAB; c.fillStyle = 'rgba(60,34,14,.20)'; c.beginPath(); c.ellipse(px, py + R * .487, w * .47, 30, 0, 0, 7); c.fill(); cabinet(c, px, py, R, { t, name: given(s.name), items: s.items.map((o, i) => ({ id: o.id, i: L[i] })) });
     // 이름표

@@ -16,11 +16,11 @@ button:focus-visible{outline:6px solid var(--y);outline-offset:4px}
 [hidden]{display:none!important}
 #pic,#map{position:absolute;inset:0;overflow:hidden}
 #pic{background:var(--n);touch-action:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}#pic.on{opacity:1;visibility:visible;transition:opacity .7s}
-#pic canvas,#pic #still{position:absolute;display:block;object-fit:cover}
+#pic canvas,#pic #still,#fan{position:absolute;display:block;object-fit:cover}
 #dark{position:absolute;inset:0;pointer-events:none}
 /* 지도 */
 #sea{position:absolute;inset:0;background:radial-gradient(circle at 34% 44%,#1b3a4c,#0c1622 72%)}
-#land{position:absolute}#land .g{position:absolute;inset:0;background:url(img/map.webp?v=12311542) center/100% 100%;-webkit-mask:radial-gradient(ellipse 64% 66% at 40% 54%,#000 72%,transparent);mask:radial-gradient(ellipse 64% 66% at 40% 54%,#000 72%,transparent);filter:brightness(var(--b,.34)) saturate(.8);transition:filter 1.6s}
+#land{position:absolute}#land .g{position:absolute;inset:0;background:url(img/map.webp?v=12311544) center/100% 100%;-webkit-mask:radial-gradient(ellipse 64% 66% at 40% 54%,#000 72%,transparent);mask:radial-gradient(ellipse 64% 66% at 40% 54%,#000 72%,transparent);filter:brightness(var(--b,.34)) saturate(.8);transition:filter 1.6s}
 #land button{position:absolute;transform:translate(-50%,-50%);width:7.4%;aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center}
 #land button::before{content:"";width:34%;aspect-ratio:1;border-radius:50%;background:#c9b58d;box-shadow:0 0 0 .22em rgba(201,181,141,.22);transition:.3s}
 #land button.next::before{background:var(--y);box-shadow:0 0 0 .3em rgba(255,207,92,.28),0 0 1.4em .5em rgba(255,207,92,.55);animation:pu 1.8s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.35)}}
@@ -57,13 +57,13 @@ button:focus-visible{outline:6px solid var(--y);outline-offset:4px}
 </head>
 <body>
 <div id="map"><div id="sea"></div><div id="land"></div><div id="mt"></div></div>
-<div id="pic"><img id="still" alt="" hidden><canvas id="gl"></canvas><div id="dark" hidden></div><img id="ph" alt="" hidden><div id="cred" hidden></div><div id="iris" hidden><img alt=""></div><div id="txt"><div id="say" role="status"></div><div id="bts"></div></div></div>
+<div id="pic"><img id="still" alt="" hidden><svg id="fan" viewBox="0 0 1600 900" fill="#ece6dc" hidden></svg><canvas id="gl"></canvas><div id="dark" hidden></div><img id="ph" alt="" hidden><div id="cred" hidden></div><div id="iris" hidden><img alt=""></div><div id="txt"><div id="say" role="status"></div><div id="bts"></div></div></div>
 <div id="top"></div>
 <div id="menu" hidden></div><div id="fin" hidden></div><div id="script" hidden><div></div></div>
 <canvas id="cf"></canvas>
-<script src="places.js?v=12311542"></script>
-<script src="spots.js?v=12311542"></script>
-<script src="find.js?v=12311542"></script>
-<script src="app.js?v=12311542"></script>
+<script src="places.js?v=12311544"></script>
+<script src="spots.js?v=12311544"></script>
+<script src="find.js?v=12311544"></script>
+<script src="app.js?v=12311544"></script>
 </body>
 </html>

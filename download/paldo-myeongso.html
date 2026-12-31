@@ -21,7 +21,7 @@ button:focus-visible{outline:6px solid var(--y);outline-offset:4px}
 [hidden]{display:none!important}
 #pic,#map{position:absolute;inset:0;overflow:hidden}
 #pic{background:var(--n);touch-action:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}#pic.on{opacity:1;visibility:visible;transition:opacity .7s}
-#pic canvas,#pic #still{position:absolute;display:block;object-fit:cover}
+#pic canvas,#pic #still,#fan{position:absolute;display:block;object-fit:cover}
 #dark{position:absolute;inset:0;pointer-events:none}
 /* 지도 */
 #sea{position:absolute;inset:0;background:radial-gradient(circle at 34% 44%,#1b3a4c,#0c1622 72%)}
@@ -63,7 +63,7 @@ button:focus-visible{outline:6px solid var(--y);outline-offset:4px}
 </head>
 <body>
 <div id="map"><div id="sea"></div><div id="land"></div><div id="mt"></div></div>
-<div id="pic"><img id="still" alt="" hidden><canvas id="gl"></canvas><div id="dark" hidden></div><img id="ph" alt="" hidden><div id="cred" hidden></div><div id="iris" hidden><img alt=""></div><div id="txt"><div id="say" role="status"></div><div id="bts"></div></div></div>
+<div id="pic"><img id="still" alt="" hidden><svg id="fan" viewBox="0 0 1600 900" fill="#ece6dc" hidden></svg><canvas id="gl"></canvas><div id="dark" hidden></div><img id="ph" alt="" hidden><div id="cred" hidden></div><div id="iris" hidden><img alt=""></div><div id="txt"><div id="say" role="status"></div><div id="bts"></div></div></div>
 <div id="top"></div>
 <div id="menu" hidden></div><div id="fin" hidden></div><div id="script" hidden><div></div></div>
 <canvas id="cf"></canvas>
@@ -386,11 +386,14 @@ function boot() {
   tx = [0, 1].map(i => { const t = G.createTexture(); G.activeTexture(G.TEXTURE0 + i); G.bindTexture(G.TEXTURE_2D, t); for (const [k, v] of [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR]]) G.texParameteri(G.TEXTURE_2D, k, v); return t; }); ready = '';
 }
 boot(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { boot(); if (cur) paint(cur); });
-async function paint(id) { const [h, i] = await Promise.all([load(F(id, 'hero')), load(F(id, 'i'))]); if (cur !== id) return false; if (!h) return null; if (G && i) { G.activeTexture(G.TEXTURE0); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, h); G.activeTexture(G.TEXTURE1); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, i); } else { G = null; cv.hidden = true; $('still').hidden = $('dark').hidden = false; $('still').src = h.src; } ready = id; return true; }
+async function paint(id) { const [h, i] = await Promise.all([load(F(id, 'hero')), load(F(id, 'i'))]); if (cur !== id) return false; if (!h) return null; if (G && i) { G.activeTexture(G.TEXTURE0); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, h); G.activeTexture(G.TEXTURE1); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, i); } else { G = null; cv.hidden = true; $('still').hidden = $('dark').hidden = false; $('still').src = h.src; fans(); } ready = id; return true; }
+
+// 그래픽 기능이 꺼진 컴퓨터에서는 날개를 그림 위에 따로 얹는다
+function fans() { const s = $('fan'); s.toggleAttribute('hidden', !!G || cur !== 'daegwal'); if (G || cur !== 'daegwal') return; s.innerHTML = [0, 3, 6].map((k, i) => { const x = HUB[k] * 1600, y = HUB[k + 1] * 900, r = HUB[k + 2] * 900; return `<g transform="translate(${x} ${y}) scale(${r})"><g>${[0, 120, 240].map(d => `<path transform="rotate(${d})" d="M0-.03L.14-.07L1 0L.98.03L.1.06Z"/>`).join('')}<circle r=".07"/>${still ? '' : `<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${8 - i}s" repeatCount="indefinite"/>`}</g></g>`; }).join(''); }
 
 // ---- 손전등
 let cur = null, phase = 'map', B = [0, 0, 1, 1], L = [.5, .4], A = [.5, .4], O = [.5, .5], near = 0, hint = 0, hintOn = 0, litv = 0, beam = 0, touched = false, dwell = 0, t0 = 0, last = 0, idle = 0;
-function lay() { const w = innerWidth, h = innerHeight, k = w / h < 1.25 ? w / 16 : Math.max(w / 16, h / 9), W = k * 16, H = k * 9; B = [(w - W) / 2, w / h < 1.25 ? Math.max(0, h * .36 - H / 2) : (h - H) * .5, W, H]; for (const e of [cv, $('still')]) Object.assign(e.style, { left: B[0] + 'px', top: B[1] + 'px', width: W + 'px', height: H + 'px' }); const d = Math.min(devicePixelRatio || 1, 1920 / W); cv.width = Math.round(W * d); cv.height = Math.round(H * d); layMap(); }
+function lay() { const w = innerWidth, h = innerHeight, k = w / h < 1.25 ? w / 16 : Math.max(w / 16, h / 9), W = k * 16, H = k * 9; B = [(w - W) / 2, w / h < 1.25 ? Math.max(0, h * .36 - H / 2) : (h - H) * .5, W, H]; for (const e of [cv, $('still'), $('fan')]) Object.assign(e.style, { left: B[0] + 'px', top: B[1] + 'px', width: W + 'px', height: H + 'px' }); const d = Math.min(devicePixelRatio || 1, 1920 / W); cv.width = Math.round(W * d); cv.height = Math.round(H * d); layMap(); }
 const RAD = .20, goal = () => FIND[cur].at, dist = (p, q) => Math.hypot((p[0] - q[0]) * 16 / 9, p[1] - q[1]);
 const nearest = p => goal().reduce((m, g) => dist(p, g) < dist(p, m) ? g : m);
 function aim(e) { const x = (e.clientX - B[0]) / B[2], y = (e.clientY - B[1]) / B[3], up = e.pointerType === 'touch' ? .085 * Math.min(1, Math.max(0, (.98 - y) / .3)) : 0; A = [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y - up))]; touched = true; idle = 0; }

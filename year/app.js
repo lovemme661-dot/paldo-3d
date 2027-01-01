@@ -4,7 +4,7 @@ const btn = (t, f, c = 'lite') => { const b = el('button', c, t); b.onclick = f;
 // ---- 저장: 이 컴퓨터의 이 브라우저에만 남는다
 let D = { school: '', names: [], why: {}, mem: [], wish: {}, seen: {}, safe: {} }; try { D = { ...D, ...JSON.parse(localStorage.yearEnd || '{}') }; } catch {}
 const keep = () => { try { localStorage.yearEnd = JSON.stringify(D); } catch {} }, school = () => D.school || SCHOOL0;
-const im = {}, load = s => im[s] ||= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { delete im[s]; r(null); }; (self.PACK ? PACK(s) : Promise.resolve(s)).then(u => i.src = u, i.onerror); }), F = n => `img/${n}.webp`;
+const im = {}, load = s => im[s] ||= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { delete im[s]; r(null); }; (self.PACK ? PACK(s) : Promise.resolve(s + '?v=01011023')).then(u => i.src = u, i.onerror); }), F = n => `img/${n}.webp`;
 
 // ---- 소리
 let ac; const sound = f => { try { ac ||= new (self.AudioContext || self.webkitAudioContext)(); ac.resume(); f(ac, ac.currentTime); } catch {} };

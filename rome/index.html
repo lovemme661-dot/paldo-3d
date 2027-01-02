@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>트램 타고 로마 한 바퀴</title>
+<meta name="claude:search" content="A miniature model of Rome on a wooden base that the viewer rides through on a green vintage tram, in one unbroken loop past ten sights such as the Colosseum, Trevi Fountain, St Peter’s Square and the Pantheon. Click a sight to circle it, drag the tram along the line, change the light, and record the view as a video. Korean and English. 트램 타고 로마 명소 10곳을 도는 3D 디오라마, 로마 모형, 로마 여행.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2a2b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="intro">
+<canvas id="gl" aria-label="로마 트램 디오라마"></canvas>
+<div id="fade"></div>
+<div id="tags" aria-hidden="true"></div>
+
+<div id="intro">
+  <div id="introFoot"><h1 id="title"></h1><div id="bar"><i></i></div><p id="loadText" role="status"></p></div>
+  <button id="langA" class="pill langbtn"></button>
+</div>
+
+<div id="ui">
+  <aside id="card" class="glass" hidden><div id="cardHead"><strong id="cName"></strong><span id="cIt" lang="it"></span><button id="cardX" class="x">×</button></div><p id="cText"></p><a id="cSrc" target="_blank" rel="noopener noreferrer"></a></aside>
+  <div id="pass" hidden></div>
+  <nav id="dock" class="glass">
+    <p id="tip" class="glass" hidden></p>
+    <button id="bBack" class="glass" hidden></button>
+    <div id="line"><div id="rail"></div><div id="dots"></div><div id="me"></div></div>
+    <div id="ctl">
+      <button id="bPlay" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7z"/></svg><span></span></button>
+      <button id="bSpeed"></button>
+      <span id="views" role="group"></span>
+      <button id="bLight"></button>
+      <button id="bInfo"></button>
+      <button id="bLang" class="langbtn"></button>
+      <button id="bRec" hidden><i></i><span></span></button>
+      <button id="bFull"></button>
+      <button id="bHide"></button>
+      <button id="bMore" aria-haspopup="dialog"></button>
+    </div>
+  </nav>
+</div>
+<div id="clip" class="glass" role="status" hidden><span id="clipText"></span><button id="bSave"></button><button id="bDrop"></button></div>
+<button id="bShow" class="pill" hidden></button>
+<dialog id="more"><div id="moreIn"></div></dialog>
+<div id="msg" role="alert" hidden></div>
+<script src="text.js"></script>
+<script src="engine.js"></script>
+<script src="ride.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
